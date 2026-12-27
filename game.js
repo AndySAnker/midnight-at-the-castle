@@ -72,8 +72,8 @@ function apply({id,t,m,a},live,direct){const c=m[0],i=+m.slice(1),p=P[i],fresh=l
  if(c==='f'&&p&&!st.found[i]){settle();if(!st.dead[i])return;st.found[i]=1;if(hosting()&&S.me==null&&fresh)show(()=>Film.play('murder',{a:p.name,from:Film.GRAVE_AT,auto:1},next))}
  if(c==='p'&&p&&!gone(i,a||t)){st.press.push({i,t:a||t,id});if(live)match()}
  if(c==='w'){const T=a||t,[a1,b]=P.filter(x=>x.pair===i);if(!a1||st.pairs[i]||[a1,b].some(x=>gone(P.indexOf(x),T)))return;st.pairs[i]=id;if(S.me!=null&&me().pair===i)news('win'+id,()=>Film.play('happy',{a:me().name,b:P[me().mate].name},()=>{if(!st.over)go('pair');next()}));else if(hosting()&&fresh)show(()=>Film.play('happy',{a:a1.name,b:b.name,auto:1},next))}
- if(c==='e'&&!st.over){st.over=true;settle();if(S.me!=null)news('over'+id,()=>{try{navigator.vibrate?.([200,100,200])}catch{}go(judge()?'judge':'over')});else if(hosting()&&fresh)show(()=>Film.play('end',{},finale))}
- if(c==='g'&&st.named==null){st.named=i;st.hit=p?.role==='V';if(S.me!=null){if(live&&['judge','judgeq','over'].includes(S.v))go('over')}else if(hosting()&&fresh)show(finale)}
+ if(c==='e'&&!st.over){st.over=true;settle();if(S.me!=null)news('over'+id,()=>{try{navigator.vibrate?.([200,100,200])}catch{}go(judge()?'judge':'over');if(lostD())board(61000)});else if(hosting()&&fresh)show(()=>Film.play('end',{},finale))}
+ if(c==='g'&&st.named==null){st.named=i;st.hit=p?.role==='V';if(S.me!=null){if(live&&['judge','judgeq','over'].includes(S.v)){go('over');board(st.hit?31000:27000)}}else if(hosting()&&fresh)show(finale)}
  if(live){settle();refresh()}}
 // Two people talk. Voldemort, or the werewolf once the moon is full, dooms the other one; the victim is told a few seconds later, and ten seconds after that every screen shows it.
 const DEATH=5000,SCREAM=10000,known=i=>st.doom[i]&&now()>=st.doom[i].at+SCREAM;
@@ -92,6 +92,7 @@ function next(){if(document.hidden||Film.busy()||booting)return;setTimeout(()=>{
 const judge=()=>S.me!=null&&me().role==='D'&&!st.dead[S.me]&&st.named==null;
 const lostD=()=>st.dead[P.findIndex(p=>p.role==='D')];
 const ending=then=>Film.play(st.hit?'end-win':'end-lose',{g:P[st.named]?.name,v:P.find(p=>p.role==='V').name,dead:!!lostD()},then);
+const board=ms=>setTimeout(()=>{if(S.v==='over'&&!Film.busy())go('end')},ms);
 function finale(){if(S.v==='end')return next();if(st.named==null&&!lostD()){go('court');return next()}ending(()=>{go('end');next()})}
 function refresh(){if(!Film.busy()&&['board','card','pair','over','talk','dead'].includes(S.v)&&!open)draw()}
 function replay(){st=blank();log.forEach(x=>apply(x,false));settle()}
@@ -141,7 +142,7 @@ join:()=>`<h2>Join the game</h2>${err?`<p class="msg" role="alert">${esc(err)}</
 who:()=>`<h2>Who are you?</h2>${list('am',()=>1)}`,
 sure:()=>`<h2>You are ${esc(P[S.x.i].name)}?</h2><p>Make sure nobody can see your screen.</p><button class="hot wide" data-a="yes">Yes</button><button class="line wide" data-a="who">No</button>`,
 card:()=>open?`<div class="paper">${card(me())}</div><button class="wide" data-a="shut">Hide</button>`:`<button class="letter" data-a="open" aria-label="Open your letter"><img src="media/letter.jpg" alt="" width="1500" height="1000"></button><h2>Your letter</h2><p>Tap to open it when nobody is looking.</p>`,
-talk:()=>`<h2>Talk</h2>${S.x?.m?`<p class="msg" role="alert">${esc(S.x.m)}</p>`:''}<p>One of you scans the other’s code. Then you talk.</p>${qr(myLink(),'Your code')}<button class="hot wide" data-a="scan">Scan their code</button><p id="live" role="status"></p>`,
+talk:()=>`<h2>Talk</h2>${S.x?.m?`<p class="msg" role="alert">${esc(S.x.m)}</p>`:''}<p>One of you scans the other’s code. Then you talk.</p><button class="hot wide" data-a="scan">Scan their code</button><p id="live" role="status"></p><h3>Or let them scan yours</h3>${qr(myLink(),'Your code')}`,
 scan:()=>`<h2>Scan their code</h2><div class="cam"><video id="cam" playsinline muted></video></div><p id="hint" role="status">Hold the camera over their screen.</p><button class="wide" data-a="talk">Cancel</button><button class="line wide" data-a="pick">The camera does not work</button>`,
 pick:()=>`<h2>Who are you talking with?</h2>${S.x?.m?`<p class="msg" role="alert">${esc(S.x.m)}</p>`:''}${list('picked',alive)}<button class="line wide" data-a="talk">Cancel</button>`,
 met:()=>{const o=P[S.x.o];return`<h2>You and ${esc(o.name)}</h2>${S.x.w?'<p>Connecting…</p>':`<p>${me().role==='D'?'Ask one question: are you Voldemort?':o.role==='D'?'Dumbledore asks one question: are you Voldemort? Answer him.':'You each say three things about your own marks. Two are true, one is a lie.'}</p>`}<button class="wide" data-a="card">Done talking</button>`},
@@ -159,7 +160,7 @@ spark:()=>`<h2>Voldemort tried to kill you</h2><p>You are Harry Potter, so you s
 dead:()=>st.found[S.me]?'<h2>You are out of the game</h2><p>Never tell who did it. Stay for the ending.</p>':'<h2>You are dead</h2><p>Lie down where you are. Do not move or speak until somebody finds you.</p>'+(known(S.me)?'<button class="hot wide" data-a="found">Somebody found me</button>':'<p>In ten seconds, every screen will scream.</p>'),
 wolf:()=>`<h2>The moon is full</h2><p>You are a werewolf now. Anyone who talks with you dies ${later}.</p><button class="hot wide" data-a="card">Continue</button>`,
 endq:()=>`<h2>End the game?</h2><p>Dumbledore then has to name Voldemort. Gather everyone at the big screen.</p><button class="hot wide" data-a="end1">End the game</button><button class="line wide" data-a="board">Keep playing</button>`,
-end:()=>{const f=r=>P.findIndex(p=>p.role===r),v=f('V'),g=f('D'),row=(k,x)=>`<div><dt>${k}</dt><dd>${x}</dd></div>`,nm=i=>esc(P[i].name)+(st.dead[i]?' (dead)':'');return`<h2>${st.hit?'Dumbledore found Voldemort':'Voldemort won'}</h2><div class="paper"><dl class="marks">${row('Voldemort',nm(v))}${row('Dumbledore',nm(g))}${P[st.named]?row('His guess',esc(P[st.named].name)):''}</dl><h3>The pairs</h3><dl class="marks">${P.map((p,i)=>p.mate>i?row(st.pairs[p.pair]?'Found':'Lost',`${nm(i)}, ${p.who[0]}<br>${nm(p.mate)}, ${P[p.mate].who[0]}`):'').join('')}</dl></div><button class="wide" data-a="home">Start page</button>`}};
+end:()=>{const f=r=>P.findIndex(p=>p.role===r),v=f('V'),g=f('D'),row=(k,x)=>`<div><dt>${k}</dt><dd>${x}</dd></div>`,nm=i=>esc(P[i].name)+(st.dead[i]?' (dead)':'');return`<h2>${st.hit?'Dumbledore found Voldemort':'Voldemort won'}</h2><div class="paper"><dl class="marks">${row('Voldemort',nm(v))}${row('Dumbledore',nm(g))}${P[st.named]?row('His guess',esc(P[st.named].name)):''}</dl><h3>The pairs</h3><dl class="marks">${P.map((p,i)=>p.mate>i?row(st.pairs[p.pair]?'Won':'Lost',`${nm(i)}, ${p.who[0]}<br>${nm(p.mate)}, ${P[p.mate].who[0]}`):'').join('')}</dl></div>${S.host&&S.me==null?'<button class="hot wide" data-a="again">Play again with new roles</button>':''}<button class="line wide" data-a="home">Start page</button>`}};
 const NAV=['card','talk','scan','pick','met','judge','judgeq','over','pair','task','nope','notes','rules','spark','dead','wolf'],FREE=['home','new','join','films'];
 let hideT;
 function qr(l=link(),t='QR code to join the game'){try{const q=qrcode(0,'L');q.addData(l);q.make();return`<div class="qr">${q.createSvgTag({scalable:true,margin:0,cellSize:4}).replace('<svg','<svg role="img" aria-label="'+t+'"').replaceAll('"white"','"#f3e6c4"').replaceAll('"black"','"#1b1208"')}</div>`}catch{return`<p class="msg">${esc(l)}</p>`}}
@@ -174,11 +175,19 @@ function draw(){if(!V[S.v]||!P&&!FREE.includes(S.v)||S.me==null&&NAV.includes(S.
 const names=()=>$('#names').value.split('\n').map(s=>s.trim()).filter(Boolean);
 const count=()=>{const n=names().length;$('#cnt').textContent=n+' players. '+(n<8?'You need at least 8.':n%2?'You need an even number.':n>20?'The most is 20.':'')};
 const form=()=>S.f={n:$('#names').value,w:$('#wolf').value,e:$('#end').value};
-const voice=new Audio();const say=i=>{voice.src=`media/r${i+1}.mp3?v=10`;voice.play().catch(()=>{})},rule=i=>{go('rule',{i});say(i)};
+const voice=new Audio();const say=i=>{voice.src=`media/r${i+1}.mp3?v=11`;voice.play().catch(()=>{})},rule=i=>{go('rule',{i});say(i)};
 let lock;const awake=async()=>{try{if(!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
+// Every deal is random. Of many random deals, take the one that repeats least from the last games on this computer,
+// and never make somebody Voldemort who was him in one of the last three.
+const PAST='castle-midnight-past';
+function fresh(n){let past=[];try{past=JSON.parse(localStorage.getItem(PAST))||[]}catch{}const low=x=>x.toLowerCase(),was=past.slice(0,3).map(g=>g.v),last=past[0]?.who||{};let best=null,score=1e9;
+ for(let k=0;k<80;k++){const g={s:Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b<248?B62[b%62]:'').join('').slice(0,9),e:S.f?.e||'23:00',w:S.f?.w||'22:00',n},D=deal(g);let x=0;for(const p of D){if(last[low(p.name)]===p.who[0])x++;if(p.role==='V'&&was.includes(low(p.name)))x+=100}if(x<score){score=x;best=[g,D]}if(!x)break}
+ const[g,D]=best;try{localStorage.setItem(PAST,JSON.stringify([{v:low(D.find(p=>p.role==='V').name),who:Object.fromEntries(D.map(p=>[low(p.name),p.who[0]]))},...past].slice(0,4)))}catch{}return g}
+const started=()=>{replay();save();connect();awake();Film.preload(['murder','happy','wolf','end','end-win','end-lose'])};
 const A={
  make(){form();const n=names();if(n.length<8||n.length>20||n.length%2){err='You need an even number of players, from 8 to 20.';return draw()}if(new Set(n.map(x=>x.toLowerCase())).size<n.length){err='Two players have the same name. Add a letter.';return draw()}
-  G={s:Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>B62[b%62]).join(''),e:S.f.e||'23:00',w:S.f.w||'22:00',n};code=enc(G);P=deal(G);log=[];S={v:'rule',f:S.f,x:{i:0},host:true,t0:now()};replay();save();connect();awake();Film.preload(['murder','happy','wolf','end','end-win','end-lose']);A.intro()},
+  G=fresh(n);code=enc(G);P=deal(G);log=[];S={v:'rule',f:S.f,x:{i:0},host:true,t0:now()};started();A.intro()},
+ again(){const n=G.n,f=S.f;G=fresh(n);code=enc(G);P=deal(G);log=[];S={v:'board',f,x:{},host:true,t0:now()};started();go('board')},
  intro(){voice.pause();Film.play('intro',{w:G.w},()=>rule(0))},rules0(){rule(0)},say(){say(S.x.i||0)},rn(){const i=S.x.i||0;if(i<RULES().length-1)rule(i+1);else{voice.pause();go('board')}},rb(){const i=S.x.i||0;i?rule(i-1):A.intro()},
  board(){go('board');connect();awake()},
  async copy(b){try{await navigator.clipboard.writeText(link());b.textContent='Copied'}catch{b.textContent=link()}},
