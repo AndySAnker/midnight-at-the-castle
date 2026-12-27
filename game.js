@@ -115,14 +115,14 @@ const list=(act,f)=>`<div class="people">${P.map((p,i)=>f(p,i)?`<button data-a="
 const marks=m=>`<dl class="marks">${['Physical','Spell','House'].map((k,i)=>`<div><dt>${k}</dt><dd>${m[i]}</dd></div>`).join('')}</dl>`;
 const head=(k,t,bad)=>`<div class="role">${icon(k,bad)}<h2>${t}</h2></div>`;
 const alive=(p,i)=>i!==S.me&&!st.dead[i],later='five seconds later';
-function clue(){const r=rng(G.s+'c'),v=P.find(p=>p.role==='V').m[0],alt=[...new Set(P.map(p=>p.m[0]))].filter(x=>x!==v);return shuf([v,alt[Math.floor(r()*alt.length)]],r)}
-function card(p){const wolf=p.role==='L'&&wolfAt(now()),dead=st.dead[S.me];let h;
- if(p.role==='V')h=head('dark','Voldemort',1)+`<p>Anyone who talks with you dies ${later}.</p>`;
- else if(p.role==='D')h=head('lamp','Dumbledore')+`<p>Ask people one question: are you Voldemort? If it is him, you die. When the night ends, you must name him.</p><h3>Your clue</h3><p>Voldemort has one of these physical marks:</p><dl class="marks">${clue().map((x,i)=>`<div><dt>${i?'or':'Either'}</dt><dd>${x}</dd></div>`).join('')}</dl>`;
+function clue(){const r=rng(G.s+'c'),v=P.find(p=>p.role==='V').m[0],own=P.find(p=>p.role==='D').m[0],alt=[...new Set(P.map(p=>p.m[0]))].filter(x=>x!==v&&x!==own);return shuf([v,alt[Math.floor(r()*alt.length)]],r)}
+function card(p){const wolf=p.role==='L'&&wolfAt(now()),own=`<h3>Your own marks</h3>${marks(p.m)}`;let h;
+ if(p.role==='V')h=head('dark','Voldemort',1)+`<p>Anyone who talks with you dies ${later}.</p>`+own;
+ else if(p.role==='D')h=head('lamp','Dumbledore')+`<p>Ask people one question: are you Voldemort? If it is him, you die. When the night ends, you must name him.</p>${own}<h3>Your clue</h3><p>Voldemort has one of these physical marks:</p><dl class="marks">${clue().map((x,i)=>`<div><dt>${i?'or':'Either'}</dt><dd>${x}</dd></div>`).join('')}</dl>`;
  else{const t=wolf?`You are a werewolf now. Anyone who talks with you dies ${later}.`:p.who[2].replace('{w}',G.w),bro={E:'Find your brother Fred',N:p.who===FRED?'Find your brother George':''}[p.role];
-  h=head(p.who[1],p.who[0],wolf)+(t?`<p>${t}</p>`:'')+(st.found[p.mate]?'<h3>Your partner is dead</h3><p>Help Dumbledore to find Voldemort.</p>':`<h3>${bro||'Find your partner'}</h3>${marks(P[p.mate].m)}`)}
- return h+`<h3>Your own marks</h3>${marks(p.m)}`}
-const EXAMPLE=()=>`<figure class="ex"><figcaption>An example</figcaption><div class="paper">${head('book','Hermione Granger')}<div class="hl"><h3>Find your partner</h3><b>The person you are looking for</b>${marks(['A loud sniff','Lumos','Hufflepuff'])}</div><h3>Your own marks</h3><b>This is you</b>${marks(['Cracking the knuckles','Alohomora','Gryffindor'])}</div></figure>`;
+  h=head(p.who[1],p.who[0],wolf)+(t?`<p>${t}</p>`:'')+own+(st.found[p.mate]?'<h3>Your partner is dead</h3><p>Help Dumbledore to find Voldemort.</p>':`<h3>${bro||'Find your partner'}</h3>${marks(P[p.mate].m)}`)}
+ return h}
+const EXAMPLE=()=>`<figure class="ex"><figcaption>An example</figcaption><div class="paper">${head('book','Hermione Granger')}<h3>Your own marks</h3><b>This is you</b>${marks(['Cracking the knuckles','Alohomora','Gryffindor'])}<div class="hl"><h3>Find your partner</h3><b>The person you are looking for</b>${marks(['A loud sniff','Lumos','Hufflepuff'])}</div></div></figure>`;
 const RULES=()=>{const n=P.length-2;return[
 ['Who is who','castle',['<b>1 Voldemort.</b> Whoever talks with him, dies.','<b>1 Dumbledore.</b> He must find out who Voldemort is.',`<b>${n} guests.</b> Each has a secret partner to find.`]],
 ['Your three marks','hall',['Something physical, a favourite spell, and a house.','At least two people share each mark.','Nobody has the same three as you.'],EXAMPLE],
@@ -174,7 +174,7 @@ function draw(){if(!V[S.v]||!P&&!FREE.includes(S.v)||S.me==null&&NAV.includes(S.
 const names=()=>$('#names').value.split('\n').map(s=>s.trim()).filter(Boolean);
 const count=()=>{const n=names().length;$('#cnt').textContent=n+' players. '+(n<8?'You need at least 8.':n%2?'You need an even number.':n>20?'The most is 20.':'')};
 const form=()=>S.f={n:$('#names').value,w:$('#wolf').value,e:$('#end').value};
-const voice=new Audio();const say=i=>{voice.src=`media/r${i+1}.mp3?v=9`;voice.play().catch(()=>{})},rule=i=>{go('rule',{i});say(i)};
+const voice=new Audio();const say=i=>{voice.src=`media/r${i+1}.mp3?v=10`;voice.play().catch(()=>{})},rule=i=>{go('rule',{i});say(i)};
 let lock;const awake=async()=>{try{if(!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
 const A={
  make(){form();const n=names();if(n.length<8||n.length>20||n.length%2){err='You need an even number of players, from 8 to 20.';return draw()}if(new Set(n.map(x=>x.toLowerCase())).size<n.length){err='Two players have the same name. Add a letter.';return draw()}
