@@ -27,14 +27,14 @@ input,textarea{width:100%;background:#09101acc;border:1px solid #cdbb93aa;border
 .letter{display:block;width:100%;padding:0;background:none;border-radius:8px;overflow:hidden;margin-bottom:14px;box-shadow:0 14px 40px #000a}.letter img{display:block;width:100%;height:auto}
 .paper{color:var(--ink);padding:24px 22px 12px;margin-bottom:16px;border-radius:3px;box-shadow:0 14px 40px #000a,inset 0 0 60px #8a5a2255;background:radial-gradient(120% 90% at 30% 10%,#f3e6c4,#e2cb97 70%,#c9a86c)}
 .role{display:flex;gap:14px;align-items:center;margin-bottom:12px}.role svg{flex:none;width:78px;height:78px}.role h2{margin:0;font-size:31px}
-.marks{margin:4px 0 16px;border-top:1px solid #7a552a66}.marks div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #7a552a66}.marks dt{flex:0 0 84px;color:#7c2018}.marks dd{margin:0;font-weight:700}
+.marks{margin:4px 0 16px;border-top:1px solid #7a552a66}.marks div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #7a552a66}.marks dt{flex:0 0 96px;color:#7c2018}.marks dd{margin:0;font-weight:700}
 .press{width:230px;height:230px;border-radius:50%;display:block;margin:26px auto;font:400 34px/1.05 "IM Fell English",Georgia,serif;color:#fff3dc;background:radial-gradient(circle at 36% 30%,#d14a3c,#a32a22 45%,#661410);box-shadow:0 14px 34px #000b,inset 0 0 0 12px #7d1c17,inset 0 0 0 14px #c44a3d}.press:active{transform:scale(.96)}
 .wait{animation:beat 1s infinite}@keyframes beat{50%{transform:scale(1.05)}}
 .task{font:400 33px/1.15 "IM Fell English",Georgia,serif;text-align:center;padding:34px 22px}
 .msg{background:#09101acc;border:1px solid #cdbb9366;border-radius:6px;padding:12px 14px;margin-bottom:14px}
 nav{position:fixed;inset:auto 0 0;background:#060b12f2;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}nav[hidden]{display:none}
 nav button{flex:1;max-width:130px;background:none;color:var(--soft);padding:8px 2px}nav button[aria-current=true]{background:var(--paper);color:var(--ink)}
-main.host{max-width:1180px;padding-bottom:40px}.board{display:grid;gap:28px}.qr{background:#f3e6c4;padding:18px;border-radius:4px;width:min(100%,74vh,560px);margin:auto}.qr svg{display:block;width:100%;height:auto}
+#bg.dim::after{background:#09101ad4}.host .marks{font-size:23px}.host .marks dt{flex-basis:170px}main.host{max-width:1180px;padding-bottom:40px}.board{display:grid;gap:28px}.qr{background:#f3e6c4;padding:18px;border-radius:4px;width:min(100%,74vh,560px);margin:auto}.qr svg{display:block;width:100%;height:auto}
 .stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 18px;font:400 25px/1.2 "IM Fell English",Georgia,serif}.row{display:flex;flex-wrap:wrap;gap:10px}
 .rule{min-height:calc(100svh - 62px);display:flex;flex-direction:column;justify-content:flex-end}.rule ul{list-style:none;margin:0 0 26px;padding:0}.rule li{margin-bottom:12px;padding-left:26px;position:relative}.rule li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:10px;transform:rotate(45deg);background:var(--fire)}
 .rule .row button:last-child{margin-left:auto}
@@ -49,5 +49,5 @@ main.host{max-width:1180px;padding-bottom:40px}.board{display:grid;gap:28px}.qr{
 </style>
 <main id="app"></main><nav id="nav" hidden></nav>
 <div id="film" role="dialog" aria-label="Film"></div>
-<script src="qrcode.js?v=4"></script><script src="mqtt.min.js?v=4"></script><script src="film.js?v=4"></script><script src="game.js?v=4"></script>
+<script src="qrcode.js?v=6"></script><script src="mqtt.min.js?v=6"></script><script src="film.js?v=6"></script><script src="game.js?v=6"></script>
 </body></html>

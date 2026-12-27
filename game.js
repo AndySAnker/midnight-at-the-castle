@@ -4,12 +4,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const HOME='https://andysanker.github.io/midnight-at-the-castle/'; // where guests go when this page is shown inside another site
 // ---------- the game's content: edit freely ----------
 const PHYSICAL=['A small limp','A slow wink','Tugging one ear','Stroking an invisible beard','Tapping the nose twice','Looking over the shoulder','Standing on one leg','Drumming with the fingers','A loud sniff','Cracking the knuckles'];
-const SPELL=['Expelliarmus','Lumos','Expecto Patronum','Wingardium Leviosa','Accio','Alohomora','Stupefy','Riddikulus'];
-const HOUSE=['Gryffindor','Hufflepuff','Ravenclaw','Slytherin'];
+const LIMP='A small limp';
 const TASKS=['Run around with a pan on your head','Sit in the bathtub and sing a Beatles song','Run around with trousers on your head','Hug the fridge and tell it that you love it','Crawl under the table and bark','Waltz with a chair','Lie on the floor and swim','Ride a broom through the living room','Hop like a frog around the sofa','Conduct an orchestra with a wooden spoon','Moo out of the window','Wear a towel as a cape and save someone','Do ten squats while you count in German','Sing opera into the toilet','Pretend to be a chicken laying an egg','Walk backwards and greet everyone you meet','Put socks on your hands and applaud','Propose to a houseplant','Balance a book on your head and curtsy','Rock a pillow to sleep with a lullaby','Moonwalk through the kitchen','Do the robot next to the oven','Knock on every door and ask for sugar','Play air guitar on your knees'];
-// name, icon, short text. The first five are always in the game.
-const CAST=[['Harry Potter','shield','You survive Voldemort. But if he tries to kill you, you must draw a lightning bolt on your forehead.'],['Mad-Eye Moody','glass','You have only one good eye. Cover the other one all evening.'],['Remus Lupin','moon','At {w} you become a werewolf. From then on, you kill anyone who talks with you.'],['George Weasley','rocket','You lost your right ear. You hear nothing from your right side.'],['Fred Weasley','rocket',''],
-['Hermione Granger','book','You always know the answer.'],['Ron Weasley','rook','You are always hungry.'],['Luna Lovegood','moon','You see things that nobody else sees.'],['Neville Longbottom','plant','You have forgotten something.'],['Draco Malfoy','coin','This party is beneath you.'],['Minerva McGonagall','book','You accept no nonsense.'],['Rubeus Hagrid','cup','You cannot keep a secret.'],['Ginny Weasley','broom','You are faster than your brothers.'],['Severus Snape','pot','You never smile.'],['Dobby','key','You love socks.'],['Albus Dumbledore','lamp','You speak in riddles.'],['Sirius Black','key','You are on the run.'],['Nymphadora Tonks','cup','You trip over things.']];
+// name, icon, short text, house, favourite spells to choose from
+const VOLDEMORT=['Voldemort','dark','','Slytherin',['Legilimens','Serpensortia','Stupefy']],DUMBLEDORE=['Dumbledore','lamp','','Gryffindor',['Lumos','Expecto Patronum','Legilimens']];
+const HARRY=['Harry Potter','shield','You survive Voldemort. But if he tries to kill you, you must draw a lightning bolt on your forehead.','Gryffindor',['Expelliarmus','Expecto Patronum','Accio']];
+const MOODY=['Mad-Eye Moody','glass','You have only one good eye. Cover the other one all evening.','Hufflepuff',['Stupefy','Lumos','Accio']]; // the books never say which house he was in
+const LUPIN=['Remus Lupin','moon','At {w} you become a werewolf. From then on, you kill anyone who talks with you.','Gryffindor',['Riddikulus','Expecto Patronum','Stupefy']];
+const GEORGE=['George Weasley','rocket','You lost your right ear. You hear nothing from your right side.','Gryffindor',['Accio','Alohomora','Riddikulus']];
+const FRED=['Fred Weasley','rocket','','Gryffindor',['Accio','Alohomora','Riddikulus']];
+// the rest join in this order, so that every house has at least two people
+const OTHERS=[['Draco Malfoy','coin','This party is beneath you.','Slytherin',['Serpensortia','Expelliarmus','Stupefy']],['Cedric Diggory','shield','You always play fair.','Hufflepuff',['Lumos','Accio','Expelliarmus']],['Severus Snape','pot','You never smile.','Slytherin',['Legilimens','Expelliarmus','Lumos']],['Luna Lovegood','moon','You see things that nobody else sees.','Ravenclaw',['Expecto Patronum','Lumos','Stupefy']],['Cho Chang','broom','You are always ready for a match.','Ravenclaw',['Expecto Patronum','Expelliarmus','Alohomora']],['Hermione Granger','book','You always know the answer.','Gryffindor',['Wingardium Leviosa','Alohomora','Expecto Patronum']],['Nymphadora Tonks','cup','You trip over things.','Hufflepuff',['Stupefy','Lumos','Wingardium Leviosa']],['Ron Weasley','rook','You are always hungry.','Gryffindor',['Wingardium Leviosa','Expecto Patronum','Stupefy']],['Filius Flitwick','book','You are small but mighty.','Ravenclaw',['Wingardium Leviosa','Accio','Lumos']],['Horace Slughorn','pot','You love famous people.','Slytherin',['Lumos','Accio','Legilimens']],['Neville Longbottom','plant','You have forgotten something.','Gryffindor',['Riddikulus','Expelliarmus','Stupefy']],['Pomona Sprout','plant','You talk to the plants.','Hufflepuff',['Lumos','Wingardium Leviosa','Alohomora']],['Ginny Weasley','broom','You are faster than your brothers.','Gryffindor',['Expecto Patronum','Stupefy','Riddikulus']]];
 const ICON={shield:'M50 16l28 10v22q0 26-28 38-28-12-28-38V26z|M50 26v48q18-9 18-27V32z',book:'M20 28q18-8 30 2 12-10 30-2v46q-18-8-30 2-12-10-30-2z|M54 34q10-6 21-3v36q-12-2-21 3z',rook:'M28 22h10v8h8v-8h8v8h8v-8h10v20l-8 6 4 24h8v10H24V72h8l4-24-8-6z|M52 48h8l4 24H52z',moon:'M58 16a34 34 0 1 0 22 50A30 30 0 0 1 58 16z|M72 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3z',plant:'M30 58h40l-6 26H36zM47 58q-4-22-24-28 2 24 24 28zM53 58q0-28 24-38 2 30-24 38zM46 60q-2-26 4-42 8 18 4 42z|M52 64h12l-4 16h-8z',coin:'M50 18a32 32 0 1 1 0 64 32 32 0 0 1 0-64z|M50 26a24 24 0 1 1 0 48 24 24 0 0 1 0-48zM50 34l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z',cup:'M22 34h46v26q0 18-18 18H40q-18 0-18-18zM68 40h6q10 0 10 11T74 62h-6v-7h5q4 0 4-4t-4-4h-5zM18 82h54v5H18z|M28 40h8v22q0 6 4 10-12-2-12-12z',glass:'M26 16h48v8h-4q0 16-14 26 14 10 14 26h4v8H26v-8h4q0-16 14-26-14-10-14-26h-4z|M38 30h24q-3 9-12 15-9-6-12-15zM50 58q12 8 13 18H37q1-10 13-18z',pot:'M22 34h56v8h-4q8 34-24 38-32-4-24-38h-4zM30 78l-4 10h7l4-7zM70 78l4 10h-7l-4-7z|M34 46h9q-5 16 5 28-18-6-14-28zM40 28a6 6 0 1 1 .1 0zM58 24a8 8 0 1 1 .1 0z',key:'M34 20a18 18 0 0 1 16 26l30 30v10H68v-8h-8v-8h-8L42 60a18 18 0 1 1-8-40z|M32 30a8 8 0 1 1 0 16 8 8 0 0 1 0-16z',broom:'M78 14l8 8-40 40-8-8zM38 52l12 12q-2 18-30 24 2-30 18-36z|M40 60l4 4-14 18zM34 58l3 3-11 17z',rocket:'M50 12q20 16 18 44l-6 12H38l-6-12q-2-28 18-44zM32 54L20 70l16-2zM68 54l12 16-16-2zM42 72h16l-8 18z|M50 32a8 8 0 1 1 0 16 8 8 0 0 1 0-16z',lamp:'M44 10h12v8h10v8H34v-8h10zM32 30h36l6 46H26zM24 80h52v8H24z|M50 38q12 18 0 32-12-14 0-32z',dark:'M42 44h16v38H42zM30 84h40v6H30zM50 10q14 18 0 30-14-12 0-30z|M52 44h6v38h-6zM50 22q5 8 0 14-5-6 0-14z'};
 const icon=(k,bad)=>{const[a,b]=ICON[k].split('|');return`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${bad?'#12100e':'#1c2b40'}"/><circle cx="50" cy="50" r="45" fill="none" stroke="#c99a4a" stroke-width="2"/><g transform="translate(11 11) scale(.78)"><path fill="${bad?'#c2352a':'#f0d493'}" d="${a}"/><path fill="${bad?'#ff9a7d':'#b07a31'}" d="${b}"/></g></svg>`};
 // ---------- dealing ----------
@@ -17,26 +22,28 @@ function H(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul
 function rng(s){let a=H(s);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuf(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function deal(g){const r=rng(g.s),n=g.n.length,o=shuf([...Array(n).keys()],r),P=g.n.map(name=>({name,role:'N',mate:-1}));
- P[o[0]].role='V';P[o[1]].role='G';const q=o.slice(2);
+ const put=(i,who,role)=>{P[i].who=who;P[i].role=role;P[i].house=who[3]};put(o[0],VOLDEMORT,'V');put(o[1],DUMBLEDORE,'D');const q=o.slice(2);
  for(let i=0;i<q.length;i+=2){P[q[i]].mate=q[i+1];P[q[i+1]].mate=q[i];P[q[i]].pair=P[q[i+1]].pair=i/2}
  // George and Fred are the first pair; everyone else is dealt at random
- const fred=r()<.5?0:1;P[q[fred]].who=CAST[4];P[q[1-fred]].who=CAST[3];P[q[1-fred]].role='E';
- const rest=shuf(q.slice(2),r),cast=[CAST[0],CAST[1],CAST[2],...CAST.slice(5,q.length)];rest.forEach((p,i)=>{P[p].who=cast[i];P[p].role=['H','M','L'][i]||'N'});
- // every mark is shared by at least two people, and no two people have the same three
- const k=Math.floor(n/2.4),pools=[shuf(PHYSICAL,r).slice(0,k),shuf(SPELL,r).slice(0,k),HOUSE];let c,t=0;
- do c=pools.map(p=>{const s=shuf(p,r);return shuf([...Array(n).keys()].map(i=>s[i%p.length]),r)});while(new Set(P.map((_,i)=>c.map(x=>x[i]).join())).size<n&&++t<9000);
- P.forEach((p,i)=>p.m=c.map(x=>x[i]));return P}
+ const f=r()<.5?0:1,left=shuf(q.slice(2),r);put(q[f],FRED,'N');put(q[1-f],GEORGE,'E');
+ [HARRY,MOODY,LUPIN,...OTHERS.slice(0,n-7)].forEach((w,i)=>put(left[i],w,['H','M','L'][i]||'N'));
+ if(P.filter(p=>p.house==='Hufflepuff').length<2)P.find(p=>p.who===MOODY).house='Gryffindor';
+ // every mark is shared by at least two people, spells by three at most where that is possible, and no two people have the same three
+ const k=Math.floor(n/2.4),pool=[LIMP,...shuf(PHYSICAL.filter(x=>x!==LIMP),r)].slice(0,k);let t=0;
+ for(;;){const max=3+Math.floor(t++/3000),c={};P.forEach(p=>{p.sp=p.who[4][Math.floor(r()*3)];c[p.sp]=(c[p.sp]||0)+1});if(Object.values(c).some(x=>x<2||x>max))continue;
+  const b=shuf([...Array(n).keys()].map(i=>pool[i%k]),r),m=b[P.findIndex(p=>p.who===MOODY)];P.forEach((p,i)=>p.m=[b[i]===m?LIMP:b[i]===LIMP?m:b[i],p.sp,p.house]);if(new Set(P.map(p=>p.m.join())).size===n||t>60000)break}
+ return P}
 const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 // the whole game travels in the link as letters and digits
 function enc(g){let x=1n,o='';for(const b of new TextEncoder().encode([g.s,g.e,g.w,...g.n].join('\n')))x=x*256n+BigInt(b);for(;x;x/=62n)o=B62[Number(x%62n)]+o;return o}
 function dec(s){if(!/^[0-9A-Za-z]{20,4000}$/.test(s))throw 0;let x=0n;for(const c of s)x=x*62n+BigInt(B62.indexOf(c));const b=[];for(;x>1n;x/=256n)b.unshift(Number(x%256n));const[k,e,w,...n]=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(b)).split('\n');if(!k||!/^\d\d:\d\d$/.test(e)||!/^\d\d:\d\d$/.test(w)||n.length<8||n.length>20||n.length%2)throw 0;return{s:k,e,w,n}}
 const inside=self!==top,link=()=>(inside?HOME:location.href.split('#')[0])+'#'+code;
 // ---------- state ----------
-const KEY='castle-midnight-2';let G=null,P=null,code='',S={v:'home'},log=[],st,open=false,err='',booting=true;
+const KEY='castle-midnight-3';let G=null,P=null,code='',S={v:'home'},log=[],st,open=false,err='',booting=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({code,S,log}))}catch{}};
 const me=()=>P[S.me],now=()=>Date.now(),hm=t=>new Date(t).toTimeString().slice(0,5);
 const wolfAt=t=>{const h=hm(t);return h>=G.w||(G.w>'12:00'&&h<'08:00')};
-const blank=()=>({dead:{},pairs:{},press:[],guess:[],hit:false,over:false,spark:0});
+const blank=()=>({dead:{},pairs:{},press:[],named:null,hit:false,over:false,spark:0});
 // ---------- live signals ----------
 // Two free public MQTT relays are used side by side, so one may fail. They carry short codes such as "k3", never names.
 const RELAYS=(new URLSearchParams(location.search).get('relay')||'wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt').split(',');
@@ -44,40 +51,46 @@ let nets=[],heard=0;const topic=()=>'midnight-castle/'+G.s+H(G.s+'t').toString(3
 const up=()=>nets.filter(c=>c.connected);
 const pub=(c,t,b,retain)=>new Promise(r=>{const k=setTimeout(()=>r(false),6000);c.publish(`${topic()}/${t}`,b,{qos:1,retain,properties:{messageExpiryInterval:43200}},e=>{clearTimeout(k);r(!e)})});
 async function send(m){for(let i=0;i<8&&!up().length;i++)await new Promise(r=>setTimeout(r,500));
- const e={id:now().toString(36)+Math.random().toString(36).slice(2,6),t:now(),m},b=JSON.stringify([e.id,e.t,sign(m)]);if(!up().length)return null;
- const ok=await Promise.any(up().map(c=>pub(c,'e/'+e.id,b,true).then(x=>x||Promise.reject()))).catch(()=>false);if(!ok)return null;handle(e);return e}
+ const e={id:now().toString(36)+Math.random().toString(36).slice(2,6),t:m[0]==='g'?Math.max(now(),(log.at(-1)?.t||0)+1):now(),m},b=JSON.stringify([e.id,e.t,sign(m)]);if(!up().length)return null;
+ const ok=await Promise.any(up().map(c=>pub(c,'e/'+e.id,b,true).then(x=>x||Promise.reject()))).catch(()=>false);if(!ok)return null;handle(e,true);return e}
 function connect(){nets.forEach(c=>c.end(true));nets=[];if(!G||!hosting()&&S.me==null)return;const T=topic();
  nets=RELAYS.map(u=>{const c=mqtt.connect(u,{protocolVersion:5,keepalive:20,connectTimeout:9000,reconnectPeriod:3000,clean:true});
   c.on('connect',()=>c.subscribe(T+'/#',{qos:1},()=>{dot();c.publish(T+'/ask',String(log.length))}));c.on('close',dot);c.on('error',()=>{});
-  c.on('message',(t,b)=>{try{const k=t.slice(T.length+1),v=String(b);
+  c.on('message',(t,b,pk)=>{try{const k=t.slice(T.length+1),v=String(b);
    // someone came back: the big screen, or else any phone, sends them everything that has happened
    if(k==='ask'){if(log.length>+v){const at=now();setTimeout(()=>{if(heard<at&&c.connected)c.publish(T+'/log',JSON.stringify(log.map(x=>[x.id,x.t,sign(x.m)])),{qos:1})},hosting()&&S.me==null?50:900+Math.random()*2500)}}
-   else if(k==='log'){const l=JSON.parse(v);if(l.length>=log.length)heard=now();l.forEach(got)}else got(JSON.parse(v))}catch{}});return c})}
-const got=([id,t,x])=>{const m=String(x).split('.')[0];if(sign(m)===x&&typeof id==='string'&&t>0)handle({id,t,m})};
+   else if(k==='log'){const l=JSON.parse(v);if(l.length>=log.length)heard=now();l.forEach(x=>got(x))}else got(JSON.parse(v),!pk.retain)}catch{}});return c})}
+const got=([id,t,x],direct)=>{const m=String(x).split('.')[0];if(sign(m)===x&&typeof id==='string'&&t>0)handle({id,t,m},direct)};
 const hosting=()=>['board','rule'].includes(S.v)||S.host;
 const dot=()=>{const d=$('#live');if(d)d.textContent=up().length?'':'No connection. Kills and pairing need internet.'};
-function handle(e){if(log.some(x=>x.id===e.id))return;const late=log.length&&log.at(-1).t>e.t;log.push(e);log.sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));save();if(late){st=blank();log.forEach(x=>x!==e&&apply(x,false))}apply(e,true)}
-function apply({id,t,m},live){const c=m[0],i=+m.slice(1),p=P[i],fresh=live&&now()-t<90000;
+// direct: it came straight from the sender just now, so the moment it arrived counts, not the sender's clock
+function handle(e,direct){if(log.some(x=>x.id===e.id))return;if(direct)e.a=now();const late=log.length&&log.at(-1).t>e.t;log.push(e);log.sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));save();if(late){st=blank();log.forEach(x=>x!==e&&apply(x,false))}apply(e,true,direct)}
+function apply({id,t,m,a},live,direct){const c=m[0],i=+m.slice(1),p=P[i],fresh=live&&(direct||now()-t<90000);
  if(c==='k'||c==='l'){if(!p||st.dead[i]||st.over||p.pair!=null&&st.pairs[p.pair])return;
   if(c==='k'&&p.role==='H'){st.spark=id;if(S.me===i)news('spark'+id,()=>go('spark'));return}
-  st.dead[i]=c;if(S.me===i)news('dead'+id,()=>Film.play('murder',{a:p.name},()=>go('dead')));else if(hosting()&&fresh)show(()=>Film.play('murder',{a:p.name,auto:1},next))}
- if(c==='p'&&p){st.press.push({i,t,id});if(live)match()}
- if(c==='w'){if(st.pairs[i])return;st.pairs[i]=id;const[a,b]=P.filter(x=>x.pair===i);if(!a)return;if(S.me!=null&&me().pair===i)news('win'+id,()=>Film.play('happy',{a:me().name,b:P[me().mate].name},()=>go('pair')));else if(hosting()&&fresh)show(()=>Film.play('happy',{a:a.name,b:b.name,auto:1},next))}
- if(c==='g'&&p){st.guess.push(i);if(p.role==='V'){st.hit=st.over=true;if(live&&(hosting()||S.me!=null))show(()=>{go('end');next()})}}
- if(c==='e'){st.over=true;if(live)show(()=>{go('end');next()})}
+  st.dead[i]=c;if(S.me===i)news('dead'+id,()=>Film.play('murder',{a:p.name},()=>{if(!st.over)go('dead');next()}));else if(hosting()&&fresh)show(()=>Film.play('murder',{a:p.name,auto:1},next))}
+ if(c==='p'&&p){st.press.push({i,t:a||t,id});if(live)match()}
+ if(c==='w'){if(st.pairs[i])return;st.pairs[i]=id;const[a,b]=P.filter(x=>x.pair===i);if(!a)return;if(S.me!=null&&me().pair===i)news('win'+id,()=>Film.play('happy',{a:me().name,b:P[me().mate].name},()=>{if(!st.over)go('pair');next()}));else if(hosting()&&fresh)show(()=>Film.play('happy',{a:a.name,b:b.name,auto:1},next))}
+ if(c==='e'&&!st.over){st.over=true;if(S.me!=null)news('over'+id,()=>{try{navigator.vibrate?.([200,100,200])}catch{}go(judge()?'judge':'over')});else if(hosting()&&fresh)show(()=>Film.play('end',{},finale))}
+ if(c==='g'&&st.named==null){st.named=i;st.hit=p?.role==='V';if(S.me!=null){if(live&&['judge','judgeq','over'].includes(S.v))go('over')}else if(hosting()&&fresh)show(finale)}
  if(live)refresh()}
 // each person sees their own news once, also when the phone was locked at the time
 function news(k,f){S.seen??={};if(S.seen[k])return;show(()=>{if(S.seen[k])return next();S.seen[k]=1;save();f();if(!Film.busy())next()})}
 const queue=[];function show(f){queue.push(f);next()}
 function next(){if(document.hidden||Film.busy()||booting)return;setTimeout(()=>{if(!Film.busy()&&!document.hidden)queue.shift()?.()},60)}
-function refresh(){if(!Film.busy()&&['board','card','kill','guess','pair'].includes(S.v)&&!open)draw()}
+// the end: the big screen waits for Dumbledore's word, then shows how it went
+const judge=()=>S.me!=null&&me().role==='D'&&!st.dead[S.me]&&st.named==null;
+const lostD=()=>st.dead[P.findIndex(p=>p.role==='D')];
+const ending=then=>Film.play(st.hit?'end-win':'end-lose',{g:P[st.named]?.name,v:P.find(p=>p.role==='V').name,dead:!!lostD()},then);
+function finale(){if(S.v==='end')return next();if(st.named==null&&!lostD()){go('court');return next()}ending(()=>{go('end');next()})}
+function refresh(){if(!Film.busy()&&['board','card','kill','pair','over'].includes(S.v)&&!open)draw()}
 function replay(){st=blank();log.forEach(x=>apply(x,false))}
 // ---------- pairing: two presses within 5 seconds, by the relay's clock ----------
 let my=null,mt=0;
 // Every phone works out the same couples from the same list; each press counts once
-function couples(){const wait=[],out=[];for(const x of[...st.press].sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1))){for(let k=wait.length;k--;)if(x.t-wait[k].t>5500||wait[k].i===x.i)wait.splice(k,1);const o=wait.find(p=>p.i===P[x.i].mate)||wait[0];if(o){wait.splice(wait.indexOf(o),1);out.push([o,x])}else wait.push(x)}return out}
+function couples(){const wait=[],out=[];for(const x of[...st.press].sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1))){for(let k=wait.length;k--;)if(x.t-wait[k].t>5300||wait[k].i===x.i)wait.splice(k,1);const o=wait.find(p=>p.i===P[x.i].mate)||wait[0];if(o){wait.splice(wait.indexOf(o),1);out.push([o,x])}else wait.push(x)}return out}
 function match(){if(!my||S.v!=='wait'||!couples().some(c=>c.some(x=>x.id===my.id)))return;clearTimeout(mt);const id=my.id;my=null;setTimeout(()=>{const c=couples().find(c=>c.some(x=>x.id===id));if(S.v!=='wait')return;if(!c)return go('pair',{m:'Nobody pressed at the same time as you.'});
- const n=TASKS.length,h=H(G.s+c[0].id+c[1].id),same=P[c[0].i].mate===c[1].i,k=same||c[0].id===id?h%n:(h%n+1+(h>>>9)%(n-1))%n;go('task',{k,same})},1000)}
+ const n=TASKS.length,ids=c.map(x=>x.id).sort(),h=H(G.s+ids.join('')),same=P[c[0].i].mate===c[1].i,k=same||ids[0]===id?h%n:(h%n+1+(h>>>9)%(n-1))%n;go('task',{k,same})},1000)}
 async function press(){go('wait');try{navigator.vibrate?.(60)}catch{}const e=await send('p'+S.me);if(S.v!=='wait')return;if(!e)return go('pair',{m:'No connection. Try again.'});my={id:e.id,t:e.t};match();if(my)mt=setTimeout(()=>{if(my){my=null;if(S.v==='wait')go('pair',{m:'Nobody pressed at the same time as you.'})}},7500)}
 // ---------- views ----------
 const go=(v,x={})=>{err='';open=false;Object.assign(S,{v,x});if(['board','rule'].includes(v))S.host=true;save();draw();scrollTo(0,0)};
@@ -85,25 +98,25 @@ const list=(act,f)=>`<div class="people">${P.map((p,i)=>f(p,i)?`<button data-a="
 const marks=m=>`<dl class="marks">${['Physical','Spell','House'].map((k,i)=>`<div><dt>${k}</dt><dd>${m[i]}</dd></div>`).join('')}</dl>`;
 const head=(k,t,bad)=>`<div class="role">${icon(k,bad)}<h2>${t}</h2></div>`;
 const alive=(p,i)=>i!==S.me&&!st.dead[i]&&!(p.pair!=null&&st.pairs[p.pair]);
-function clue(){const r=rng(G.s+'c'),v=P.find(p=>p.role==='V').m,k=Math.floor(r()*3),alt=[...new Set(P.map(p=>p.m[k]))].filter(x=>x!==v[k]);return v.map((x,i)=>i===k?alt[Math.floor(r()*alt.length)]:x)}
+function clue(){const r=rng(G.s+'c'),v=P.find(p=>p.role==='V').m,k=Math.floor(r()*2),alt=[...new Set(P.map(p=>p.m[k]))].filter(x=>x!==v[k]);return v.map((x,i)=>i===k?alt[Math.floor(r()*alt.length)]:x)}
 function card(p){const wolf=p.role==='L'&&wolfAt(now()),dead=st.dead[S.me];let h;
  if(p.role==='V')h=head('dark','Voldemort',1)+`<p>Anyone who talks with you dies.</p>${dead?'':'<button class="hot wide" data-a="kill">Kill someone you talked with</button>'}`;
- else if(p.role==='G')h=head('lamp','Gandalf')+`<p>Find Voldemort. Do not talk with him.</p><h3>Clues about him</h3><p>Two are true, one is false.</p>${marks(clue())}${dead||st.guess.length>1?'':'<button class="hot wide" data-a="guess">I know who Voldemort is</button>'}`;
- else{const t=wolf?'You are a werewolf now. Anyone who talks with you dies.':p.who[2].replace('{w}',G.w),bro={E:'Find your brother Fred',N:p.who===CAST[4]?'Find your brother George':''}[p.role];
+ else if(p.role==='D')h=head('lamp','Dumbledore')+`<p>Find out who Voldemort is, but do not talk with him. You name him when the night ends.</p><h3>Clues about him</h3><p>Two are true, one is false.</p>${marks(clue())}`;
+ else{const t=wolf?'You are a werewolf now. Anyone who talks with you dies.':p.who[2].replace('{w}',G.w),bro={E:'Find your brother Fred',N:p.who===FRED?'Find your brother George':''}[p.role];
   h=head(p.who[1],p.who[0],wolf)+(t?`<p>${t}</p>`:'')+(wolf&&!dead?'<button class="hot wide" data-a="kill">Kill someone you talked with</button>':'')+`<h3>${bro||'Find your partner'}</h3>${marks(P[p.mate].m)}`}
  return h+`<h3>Your own marks</h3>${marks(p.m)}`}
 const RULES=()=>{const n=P.length-2;return[
-['Who is who','castle',['<b>1 Voldemort.</b> Whoever talks with him, dies.','<b>1 Gandalf.</b> He must find out who Voldemort is.',`<b>${n} guests.</b> Each has a secret partner to find.`]],
-['Your three marks','hall',['Something physical, a favourite spell, and a house.','Two or three people share each mark.','Nobody has the same three as you.']],
-['Talk','hall',['Walk around and talk. Phones away.','You each say three things about your own marks.','Two are true. One is a lie.']],
-['Death','grave',['If you talk with Voldemort, you die. He chooses the moment.','The dead stop talking, and never tell who did it.','Your partner can still find you.']],
+['Who is who','castle',['<b>1 Voldemort.</b> Whoever talks with him, dies.','<b>1 Dumbledore.</b> He must find out who Voldemort is.',`<b>${n} guests.</b> Each has a secret partner to find.`]],
+['Your three marks','hall',['Something physical, a favourite spell, and a house.','At least two people share each mark.','Nobody has the same three as you.']],
+['Talk','hall',['Walk around and talk.','Only talk 1:1, never more than two people.','You each say three things about your own marks.','Two are true. One is a lie.']],
+['Death','grave',['If you talk with Voldemort, you die.','The dead stop talking, and never tell who did it.']],
 ['Find your partner','castle',['Both open Pair up and press the button within 5 seconds.','Each phone shows an odd task. Say nothing. Do it, both at once.','Doing the same thing? You found each other, and you win.']],
-['Four special guests','guest',['<b>Harry Potter</b> survives Voldemort, but must draw a lightning bolt on his forehead.','<b>Mad-Eye Moody</b> covers one eye.','<b>George Weasley</b> hears nothing from his right side. His partner is his brother Fred.',`<b>Remus Lupin</b> becomes a werewolf at ${G.w}, and then kills like Voldemort.`]],
-['How it ends','castle',['Pairs win when they find each other.','Gandalf wins if he names Voldemort. He has two guesses.',`Voldemort wins if nobody has found him at ${G.e}.`]]]};
+['Four special guests','guest',['<b>Harry Potter</b> survives Voldemort, but must draw a lightning bolt on his forehead.','<b>Mad-Eye Moody</b> covers one eye.','<b>George Weasley</b> hears nothing from his right side.',`<b>Remus Lupin</b> becomes a werewolf at ${G.w}, and then kills like Voldemort.`]],
+['How it ends','castle',['Pairs win when they find each other.',`At ${G.e}, Dumbledore must name Voldemort. If he is right, he wins.`,'If he is wrong or dead, Voldemort wins.']]]};
 const V={
 home:()=>`<div class="start"><h1>Midnight at the castle</h1><p>A New Year’s game of secret roles.</p>${inside?`<p class="msg">This is a preview. Play it at <a style="color:inherit" href="${HOME}">${HOME.replace('https://','')}</a>.</p>`:''}<button class="hot wide" data-a="new">Set up a game</button>${G?`<button class="wide" data-a="${S.me!=null?'card':'board'}">Back to the game</button>`:''}<button class="line wide" data-a="join">Join with a link</button><button class="line wide" data-a="films">Test sound and films</button></div>`,
-films:()=>`<h2>Sound and films</h2><p>Turn the sound up. One of them is loud.</p><button class="wide" data-a="fI">Intro</button><button class="wide" data-a="fM">Murder</button><button class="wide" data-a="fH">Partners found</button><button class="wide" data-a="fW">Full moon</button><button class="line wide" data-a="home">Back</button>`,
-new:()=>{const f=S.f||{};return`<h2>Who is playing?</h2>${err?`<p class="msg" role="alert">${esc(err)}</p>`:''}<label for="names">One name per line</label><textarea id="names" rows="12" autocomplete="off">${esc(f.n||'')}</textarea><p><small id="cnt"></small></p><label for="wolf">Full moon</label><input id="wolf" type="time" value="${esc(f.w||'22:00')}"><label for="end">The game ends</label><input id="end" type="time" value="${esc(f.e||'23:30')}"><button class="hot wide" data-a="make">Start the intro</button><button class="line wide" data-a="home">Back</button>`},
+films:()=>`<h2>Sound and films</h2><p>Turn the sound up. One of them is loud.</p><button class="wide" data-a="fI">Intro</button><button class="wide" data-a="fM">Murder</button><button class="wide" data-a="fH">Partners found</button><button class="wide" data-a="fW">Full moon</button><button class="wide" data-a="fE1">The ending begins</button><button class="wide" data-a="fE2">Dumbledore is right</button><button class="wide" data-a="fE3">Voldemort wins</button><button class="line wide" data-a="home">Back</button>`,
+new:()=>{const f=S.f||{};return`<h2>Who is playing?</h2>${err?`<p class="msg" role="alert">${esc(err)}</p>`:''}<label for="names">One name per line</label><textarea id="names" rows="12" autocomplete="off">${esc(f.n||'')}</textarea><p><small id="cnt"></small></p><label for="wolf">Full moon</label><input id="wolf" type="time" value="${esc(f.w||'22:00')}"><label for="end">The game ends</label><input id="end" type="time" value="${esc(f.e||'23:00')}"><button class="hot wide" data-a="make">Start the intro</button><button class="line wide" data-a="home">Back</button>`},
 rule:()=>{const R=RULES(),i=S.x.i||0,[t,,l]=R[i];return`<div class="rule"><h2>${t}</h2><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="line" data-a="rb">${i?'Back':'Intro again'}</button><button class="line" data-a="say">Read aloud</button><button class="hot" data-a="rn">${i<R.length-1?'Next':'Show the QR code'}</button></div></div>`},
 board:()=>{const d=Object.keys(st.dead).length,w=Object.keys(st.pairs).length;return`<div class="board">${qr()}<div><h2>${d||w?'The night goes on':'Scan to learn who you are'}</h2><p>${d||w?'Trust no one.':'Pick your name. Show nobody. Turn your sound up.'}</p><div class="stats"><span>${P.length-d} alive</span><span>${w} of ${P.length/2-1} pairs found</span><span>Full moon ${G.w}</span><span>Ends ${G.e}</span></div><p id="live" role="status"></p><div class="row"><button data-a="rules0">Rules</button><button class="line" data-a="intro">Intro</button><button class="line" data-a="copy">Copy link</button><button class="line" data-a="who">Play on this device</button><button class="line" data-a="endq">End the game</button></div></div></div>`},
 join:()=>`<h2>Join the game</h2>${err?`<p class="msg" role="alert">${esc(err)}</p>`:''}<label for="jc">Paste the link</label><textarea id="jc" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button class="hot wide" data-a="dojoin">Join</button><button class="line wide" data-a="home">Back</button>`,
@@ -112,8 +125,10 @@ sure:()=>`<h2>You are ${esc(P[S.x.i].name)}?</h2><p>Make sure nobody can see you
 card:()=>open?`<div class="paper">${card(me())}</div><button class="wide" data-a="shut">Hide</button>`:`<button class="letter" data-a="open" aria-label="Open your letter"><img src="media/letter.jpg" alt="" width="1500" height="1000"></button><h2>Your letter</h2><p>Tap to open it when nobody is looking.</p>`,
 kill:()=>`<h2>Who did you talk with?</h2><p>They die the moment you tap Yes. Wait until you are far away.</p>${list('killq',alive)}<button class="line wide" data-a="card">Not now</button>`,
 killq:()=>`<h2>Kill ${esc(P[S.x.i].name)}?</h2><button class="hot wide" data-a="killed">Yes</button><button class="line wide" data-a="kill">No</button>`,
-guess:()=>`<h2>Who is Voldemort?</h2><p>${st.guess.length?`Not ${esc(P[st.guess[0]].name)}. This is your last guess.`:'You have two guesses.'}</p>${list('guessq',(p,i)=>i!==S.me&&!st.guess.includes(i))}<button class="line wide" data-a="card">Not now</button>`,
-guessq:()=>`<h2>${esc(P[S.x.i].name)} is Voldemort?</h2><button class="hot wide" data-a="guessed">Yes</button><button class="line wide" data-a="guess">No</button>`,
+judge:()=>`<h2>The night is over</h2><p>Dumbledore, who is Voldemort? You have one guess. Everyone is waiting.</p>${list('judgeq',(p,i)=>i!==S.me)}`,
+judgeq:()=>`<h2>${esc(P[S.x.i].name)} is Voldemort?</h2><button class="hot wide" data-a="judged">Yes, I am sure</button><button class="line wide" data-a="judge">No</button>`,
+over:()=>`<h2>The night is over</h2><p>Go to the big screen.${me().role==='D'&&st.named!=null?' You have spoken.':''}</p>${st.named!=null||lostD()?'<button class="line wide" data-a="fE">Watch the ending here</button><button class="line wide" data-a="end">Show all roles</button>':''}`,
+court:()=>`<div class="rule"><h2>Dumbledore, who is Voldemort?</h2><p>Look at your phone and choose.</p><div class="row"><button class="line" data-a="nojudge">Continue without him</button></div></div>`,
 pair:()=>me().pair!=null&&st.pairs[me().pair]?`<h2>You found each other</h2><p>You and ${esc(P[me().mate].name)} have won. Voldemort can no longer hurt you.</p><button class="line wide" data-a="fH">Watch the film again</button>`:`<h2>Found your partner?</h2>${S.x?.m?`<p class="msg" role="alert">${esc(S.x.m)}</p>`:''}<p>Press within 5 seconds of each other.</p><button class="press" data-a="press">Pair up</button><p id="live" role="status"></p>`,
 wait:()=>`<h2>Waiting for the other</h2><button class="press wait" disabled>…</button>`,
 task:()=>`<h2>Do this now</h2><div class="paper task">${TASKS[S.x.k]}</div><p>Say nothing. Show nobody. Just do it.</p><button class="hot wide" data-a="same">We did the same thing</button><button class="wide" data-a="diff">We did different things</button>`,
@@ -121,28 +136,28 @@ nope:()=>`<h2>Not your partner</h2><p>You were not given the same task. Keep loo
 notes:()=>`<h2>Notes</h2><textarea id="notes" rows="12" placeholder="Who said what?">${esc(S.notes||'')}</textarea>`,
 rules:()=>`<h2>Rules</h2>${RULES().map(([t,,l])=>`<h3>${t}</h3><p>${l.join(' ')}</p>`).join('')}<button class="line wide" data-a="endq">End the game</button><button class="line wide" data-a="home">Start page</button>`,
 spark:()=>`<h2>Voldemort tried to kill you</h2><p>You are Harry Potter, so you survive. Now draw a lightning bolt on your forehead.</p><button class="hot wide" data-a="card">Continue</button>`,
-dead:()=>`<h2>You are dead</h2><p>Stop talking, and never tell who did it.${me().mate>=0?' Your partner can still find you.':''}</p><button class="wide" data-a="card">Continue</button>`,
+dead:()=>`<h2>You are dead</h2><p>Stop talking, and never tell who did it.</p><button class="wide" data-a="card">Continue</button>`,
 wolf:()=>`<h2>The moon is full</h2><p>You are a werewolf now. Anyone who talks with you dies. Open your letter to kill them.</p><button class="hot wide" data-a="card">Continue</button>`,
-endq:()=>`<h2>End the game?</h2><p>This shows every role on all screens.</p><button class="hot wide" data-a="end1">Reveal everyone</button><button class="line wide" data-a="${S.me!=null?'card':'board'}">Keep playing</button>`,
-end:()=>{const f=r=>P.findIndex(p=>p.role===r),v=f('V'),g=f('G'),row=(k,x)=>`<div><dt>${k}</dt><dd>${x}</dd></div>`,nm=i=>esc(P[i].name)+(st.dead[i]?' (dead)':'');return`<h2>${st.hit?'Gandalf found Voldemort':'Nobody found Voldemort'}</h2><div class="paper"><dl class="marks">${row('Voldemort',nm(v))}${row('Gandalf',nm(g))}</dl><h3>The pairs</h3><dl class="marks">${P.map((p,i)=>p.mate>i?row(st.pairs[p.pair]?'Found':'Lost',`${nm(i)}, ${p.who[0]}<br>${nm(p.mate)}, ${P[p.mate].who[0]}`):'').join('')}</dl></div><button class="wide" data-a="home">Start page</button>`}};
-const NAV=['card','kill','killq','guess','guessq','pair','task','nope','notes','rules','spark','dead','wolf'],FREE=['home','new','join','films'];
+endq:()=>`<h2>End the game?</h2><p>Dumbledore then has to name Voldemort. Gather everyone at the big screen.</p><button class="hot wide" data-a="end1">End the game</button><button class="line wide" data-a="${S.me!=null?'card':'board'}">Keep playing</button>`,
+end:()=>{const f=r=>P.findIndex(p=>p.role===r),v=f('V'),g=f('D'),row=(k,x)=>`<div><dt>${k}</dt><dd>${x}</dd></div>`,nm=i=>esc(P[i].name)+(st.dead[i]?' (dead)':'');return`<h2>${st.hit?'Dumbledore found Voldemort':'Voldemort won'}</h2><div class="paper"><dl class="marks">${row('Voldemort',nm(v))}${row('Dumbledore',nm(g))}${P[st.named]?row('His guess',esc(P[st.named].name)):''}</dl><h3>The pairs</h3><dl class="marks">${P.map((p,i)=>p.mate>i?row(st.pairs[p.pair]?'Found':'Lost',`${nm(i)}, ${p.who[0]}<br>${nm(p.mate)}, ${P[p.mate].who[0]}`):'').join('')}</dl></div><button class="wide" data-a="home">Start page</button>`}};
+const NAV=['card','kill','killq','judge','judgeq','over','pair','task','nope','notes','rules','spark','dead','wolf'],FREE=['home','new','join','films'];
 let hideT;
 function qr(){try{const q=qrcode(0,'L');q.addData(link());q.make();return`<div class="qr">${q.createSvgTag({scalable:true,margin:0,cellSize:4}).replace('<svg','<svg role="img" aria-label="QR code to join the game"').replaceAll('"white"','"#f3e6c4"').replaceAll('"black"','"#1b1208"')}</div>`}catch{return`<p class="msg">${esc(link())}</p>`}}
 function draw(){if(!V[S.v]||!P&&!FREE.includes(S.v)||S.me==null&&NAV.includes(S.v))S.v='home';
  const n=NAV.includes(S.v);app.innerHTML=(n?`<div class="top"><span>${esc(me().name)}${st.dead[S.me]?', dead':''}</span><span>${hm(now())}</span></div>`:'')+V[S.v]();
- app.classList.toggle('host',['board','rule'].includes(S.v)||S.v==='end'&&S.me==null);nav.hidden=!n;
- const pic=S.v==='rule'?RULES()[S.x.i||0][1]:S.v==='dead'?'grave':innerHeight>innerWidth?'castle-tall':'castle';const u=`url(media/${pic}.jpg)`,b=$('#bg');if(b.dataset.u!==u){b.dataset.u=u;b.style.backgroundImage=u}
- const cur={kill:'card',killq:'card',guess:'card',guessq:'card',spark:'card',dead:'card',wolf:'card',task:'pair',nope:'pair'}[S.v]||S.v;
+ app.classList.toggle('host',['board','rule','court'].includes(S.v)||S.v==='end'&&S.me==null);nav.hidden=!n;
+ const pic=S.v==='rule'?RULES()[S.x.i||0][1]:S.v==='dead'?'grave':S.v==='court'?'guest':innerHeight>innerWidth?'castle-tall':'castle';const u=`url(media/${pic}.jpg)`,b=$('#bg');b.classList.toggle('dim',['rules','notes','new'].includes(S.v));if(b.dataset.u!==u){b.dataset.u=u;b.style.backgroundImage=u}
+ const cur={kill:'card',killq:'card',judge:'card',judgeq:'card',over:'card',spark:'card',dead:'card',wolf:'card',task:'pair',nope:'pair'}[S.v]||S.v;
  nav.innerHTML=[['card','Letter'],['pair','Pair up'],['notes','Notes'],['rules','Rules']].map(([a,t])=>`<button data-a="${a}" aria-current="${a===cur}">${t}</button>`).join('');
  if(S.v==='new')count();if(G&&(hosting()||S.me!=null))dot()}
 const names=()=>$('#names').value.split('\n').map(s=>s.trim()).filter(Boolean);
 const count=()=>{const n=names().length;$('#cnt').textContent=n+' players. '+(n<8?'You need at least 8.':n%2?'You need an even number.':n>20?'The most is 20.':'')};
 const form=()=>S.f={n:$('#names').value,w:$('#wolf').value,e:$('#end').value};
-const voice=new Audio();const say=i=>{voice.src=`media/r${i+1}.mp3`;voice.play().catch(()=>{})},rule=i=>{go('rule',{i});say(i)};
+const voice=new Audio();const say=i=>{voice.src=`media/r${i+1}.mp3?v=5`;voice.play().catch(()=>{})},rule=i=>{go('rule',{i});say(i)};
 let lock;const awake=async()=>{try{if(!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
 const A={
  make(){form();const n=names();if(n.length<8||n.length>20||n.length%2){err='You need an even number of players, from 8 to 20.';return draw()}if(new Set(n.map(x=>x.toLowerCase())).size<n.length){err='Two players have the same name. Add a letter.';return draw()}
-  G={s:Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>B62[b%62]).join(''),e:S.f.e||'23:30',w:S.f.w||'22:00',n};code=enc(G);P=deal(G);log=[];S={v:'rule',f:S.f,x:{i:0},host:true};replay();save();connect();awake();Film.preload(['murder','happy','wolf']);A.intro()},
+  G={s:Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>B62[b%62]).join(''),e:S.f.e||'23:00',w:S.f.w||'22:00',n};code=enc(G);P=deal(G);log=[];S={v:'rule',f:S.f,x:{i:0},host:true,t0:now()};replay();save();connect();awake();Film.preload(['murder','happy','wolf','end','end-win','end-lose']);A.intro()},
  intro(){voice.pause();Film.play('intro',{w:G.w},()=>rule(0))},rules0(){rule(0)},say(){say(S.x.i||0)},rn(){const i=S.x.i||0;if(i<RULES().length-1)rule(i+1);else{voice.pause();go('board')}},rb(){const i=S.x.i||0;i?rule(i-1):A.intro()},
  board(){go('board');connect();awake()},
  async copy(b){try{await navigator.clipboard.writeText(link());b.textContent='Copied'}catch{b.textContent=link()}},
@@ -151,24 +166,29 @@ const A={
  who(){go(S.me!=null?'card':'who')},
  open(){open=true;draw();clearTimeout(hideT);hideT=setTimeout(()=>{if(open){open=false;if(S.v==='card')draw()}},45000)},shut(){open=false;draw()},
  killq(b){go('killq',{i:+b.dataset.i})},async killed(b){b.disabled=true;const i=S.x.i,e=await send((me().role==='V'?'k':'l')+i);if(e)go('card');else{b.disabled=false;b.textContent='No connection. Try again'}},
- guessq(b){go('guessq',{i:+b.dataset.i})},async guessed(b){b.disabled=true;const e=await send('g'+S.x.i);if(e){if(!st.hit)go(st.guess.length>1?'card':'guess')}else{b.disabled=false;b.textContent='No connection. Try again'}},
+ judgeq(b){go('judgeq',{i:+b.dataset.i})},async judged(b){b.disabled=true;if(!await send('g'+S.x.i)){b.disabled=false;b.textContent='No connection. Try again'}},
+ async nojudge(b){b.disabled=true;if(!await send('g-1')){st.named=-1;finale()}},fE(){ending()},
  press,async same(b){if(!S.x.same)return go('nope');b.disabled=true;if(!await send('w'+me().pair)){b.disabled=false;b.textContent='No connection. Try again'}},diff(){go('pair')},
- async end1(b){b.disabled=true;await send('e');st.over=true;go('end')},
+ async end1(b){b.disabled=true;if(!await send('e')){b.disabled=false;b.textContent='No connection. Try again'}},
+ fE1(){Film.play('end')},fE2(){Film.play('end-win',{g:'Anna',v:'Anna'})},fE3(){Film.play('end-lose',{g:'Bo',v:'Anna'})},
  fI(){Film.play('intro',{w:G?.w})},fM(){Film.play('murder',{a:'Anna'})},fW(){Film.play('wolf')},fH(){const p=P&&S.me!=null&&me().mate>=0&&st.pairs[me().pair];Film.play('happy',p?{a:me().name,b:P[me().mate].name}:{})}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(S.v==='new'&&a==='home')form();if(S.v==='rule')voice.pause();Object.hasOwn(A,a)?A[a](b):go(a)});
 document.addEventListener('input',e=>{if(e.target.id==='notes'){S.notes=e.target.value;save()}if(S.v==='new'){form();count();save()}});
 document.addEventListener('keydown',e=>{if(S.v==='rule'&&!Film.busy()){if(e.key==='ArrowRight')A.rn();if(e.key==='ArrowLeft')A.rb()}});
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=now();return}if(G){if(now()-away>8000||!up().length)connect();if(hosting())awake()}tick();next()});
 // the full moon rises on the big screen for all, and quietly on the werewolf's own phone
-let moon=null;function tick(){if(!P||!st||st.over)return;const w=wolfAt(now());if(w&&moon===false&&hosting()&&S.me==null)show(()=>Film.play('wolf',{auto:1,text:'The moon is full. One of you has changed.'},next));moon=w;
+let moon=null,ended=false;
+// when the time is up, the big screen ends the game by itself
+const endsAt=()=>{const d=new Date(S.t0),[h,m]=G.e.split(':');d.setHours(h,m,0,0);if(d<=S.t0)d.setDate(d.getDate()+1);return+d};
+function tick(){if(!P||!st||st.over)return;if(S.host&&S.me==null&&S.t0&&!ended&&now()>=endsAt()&&now()-endsAt()<1800000){ended=true;send('e').then(e=>{if(!e)ended=false})}const w=wolfAt(now());if(w&&moon===false&&hosting()&&S.me==null)show(()=>Film.play('wolf',{auto:1,text:'The moon is full. One of you has changed.'},next));moon=w;
  if(w&&S.me!=null&&me().role==='L'&&!st.dead[S.me]&&!(S.seen?.wolf))news('wolf',()=>Film.play('wolf',{quiet:1,text:'You are a werewolf now.'},()=>{go('wolf');next()}));const c=$('.top span:last-child');if(c)c.textContent=hm(now())}
 setInterval(tick,2000);
 function enter(h){const g=dec(h);if(h!==code){G=g;P=deal(g);code=h;log=[];S={v:'who',f:S.f}}replay();save()}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.length>19&&h!==code)try{enter(h);draw()}catch{}});
-const start=d=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}s=d?.S?d:s;try{if(s?.code){G=dec(s.code);P=deal(G);code=s.code;log=s.log||[]}S=s?.S||S}catch{}
+const start=d=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY));if(!s){const o=JSON.parse(localStorage.getItem('castle-midnight-2'));if(o?.S?.f?.n)s={S:{v:'home',f:{n:o.S.f.n}}}}}catch{}s=d?.S?d:s;try{if(s?.code){G=dec(s.code);P=deal(G);code=s.code;log=s.log||[]}S=s?.S||S}catch{}
  const h=location.hash.slice(1);if(h.length>19)try{const was=code;enter(h);if(S.me==null&&!(was===h&&S.host))S.v='who'}catch{}
- if(G&&!st)replay();if(['wait','task'].includes(S.v))S.v='pair';draw();if(G)connect();if(S.me!=null)Film.preload(['murder','happy','wolf']);booting=false;tick();
+ if(G&&!st)replay();if(['wait','task'].includes(S.v))S.v='pair';if(st?.over){if(S.me!=null)S.v=S.v==='end'?'end':judge()?'judge':'over';else if(S.host&&S.v!=='end')S.v=st.named!=null||lostD()?'end':'court'}draw();if(G)connect();if(S.me!=null)Film.preload(['murder','happy','wolf']);booting=false;tick();
  // news that came while the phone was away
- log.forEach(x=>{const c=x.m[0],i=+x.m.slice(1);if(S.me==null)return;if((c==='k'||c==='l')&&i===S.me&&st.dead[i]===c)news('dead'+x.id,()=>Film.play('murder',{a:me().name},()=>go('dead')))});next()};
+ log.forEach(x=>{const c=x.m[0],i=+x.m.slice(1);if(S.me==null)return;if((c==='k'||c==='l')&&i===S.me&&st.dead[i]===c)news('dead'+x.id,()=>Film.play('murder',{a:me().name},()=>{if(!st.over)go('dead');next()}))});next()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({code,S,log}));hot?.ready?hot.ready(start):start(hot?.data);
 }

@@ -12,7 +12,7 @@ Everyone needs internet and should keep the sound on.
 
 ## Change the game
 
-The roles, marks and odd tasks are lists at the top of `game.js`.
+The characters, marks and odd tasks are lists at the top of `game.js`.
 
 ## How it works
 
