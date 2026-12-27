@@ -1,6 +1,6 @@
 # Midnight at the castle
 
-A New Year's party game of secret roles for 8 to 20 people.
+A New Year's party game of secret roles for 6 to 20 people.
 
 **Play:** https://andysanker.github.io/midnight-at-the-castle/
 
@@ -8,6 +8,7 @@ A New Year's party game of secret roles for 8 to 20 people.
 2. Watch the intro, go through the rules together, and let everyone scan the QR code.
 3. Leave the big screen on. It plays a film when somebody dies or a pair is found.
 4. Before two people talk, one scans the other's code in the game. The camera picture never leaves the phone.
+5. To play again, choose **Reset** on the big screen. Everyone gets a new role, and the phones follow by themselves. People can join or leave there too.
 
 Everyone needs internet and should keep the sound on.
 

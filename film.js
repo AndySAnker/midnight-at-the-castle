@@ -4,7 +4,7 @@ const box=document.getElementById('film'),v=document.createElement('video'),blob
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shape=()=>innerHeight>innerWidth?'p':'l';
 const WIDE=['intro','murder','wolf','end','end-win','end-lose'];
-const file=k=>`media/${WIDE.includes(k)?k:k+'-'+shape()}.mp4?v=11`;
+const file=k=>`media/${WIDE.includes(k)?k:k+'-'+shape()}.mp4?v=13`;
 // Subtitles for the story: start, end, text
 const STORY=[[1.2,8.1,'It is the last night of the year, and the old castle has opened its doors for one great feast.'],[9,16,'But this evening, a cold wind ran through the corridors. One by one, the candles went out.'],[16.9,24.2,'A dark wizard had slipped inside. He wears the face of a guest, and he is standing among you now.'],[24.9,35.5,'His first spell tore every pair apart, and stole their memory of each other. Find them again, before the night is over.'],[35.9,44.2,'But an old and very wise wizard is here tonight. He means to hunt the dark wizard down, if he can stay alive.'],[44.8,51,'And beware of the full moon. At {w}, one of you will no longer be yourself.'],[52,57.2,'A letter is waiting for each of you. But first, hear the rules.']];
 const END=[[1.8,8.9,'The last bell of the night is ringing. Come closer, all of you, and stand where the light can reach you.'],[10.3,17.3,'Some of you found each other in the dark. Some of you did not, and some of you will never leave this castle.'],[21.2,99,'But one question is still waiting for its answer. The dark wizard is standing among you. Old wizard, who is he?']];
