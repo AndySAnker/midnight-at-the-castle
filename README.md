@@ -16,8 +16,8 @@ The roles, marks and odd tasks are lists at the top of `game.js`.
 
 ## How it works
 
-The page has no server of its own. The QR code holds the whole game, so each phone deals the same roles. Live signals (a kill, a press, a found pair) go through the free public relay [ntfy.sh](https://ntfy.sh) as short codes. Names are never sent there. Anyone who has the game's link can see the names in it.
+The page has no server of its own. The QR code holds the whole game, so each phone deals the same roles. Live signals (a kill, a press, a found pair) go through two free public MQTT relays ([HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/) and [EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker)) as short codes. Names are never sent there. Anyone who has the game's link can see the names in it.
 
 ## Credits
 
-The pictures and films are original, made for this game. Role names are used only as labels among friends, and this project has no connection with the owners of those names. Moon surface: NASA, via [three.js](https://github.com/mrdoob/three.js). Narrator: [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT).
+The pictures and films are original, made for this game. Role names are used only as labels among friends, and this project has no connection with the owners of those names. Moon surface: NASA, via [three.js](https://github.com/mrdoob/three.js). Narrator: [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Live signals: [MQTT.js](https://github.com/mqttjs/MQTT.js) (MIT).

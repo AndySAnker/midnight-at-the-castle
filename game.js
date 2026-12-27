@@ -32,22 +32,32 @@ function enc(g){let x=1n,o='';for(const b of new TextEncoder().encode([g.s,g.e,g
 function dec(s){if(!/^[0-9A-Za-z]{20,4000}$/.test(s))throw 0;let x=0n;for(const c of s)x=x*62n+BigInt(B62.indexOf(c));const b=[];for(;x>1n;x/=256n)b.unshift(Number(x%256n));const[k,e,w,...n]=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(b)).split('\n');if(!k||!/^\d\d:\d\d$/.test(e)||!/^\d\d:\d\d$/.test(w)||n.length<8||n.length>20||n.length%2)throw 0;return{s:k,e,w,n}}
 const inside=self!==top,link=()=>(inside?HOME:location.href.split('#')[0])+'#'+code;
 // ---------- state ----------
-const KEY='castle-midnight-2';let G=null,P=null,code='',S={v:'home'},log=[],st,open=false,err='',online=false,booting=true;
+const KEY='castle-midnight-2';let G=null,P=null,code='',S={v:'home'},log=[],st,open=false,err='',booting=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({code,S,log}))}catch{}};
 const me=()=>P[S.me],now=()=>Date.now(),hm=t=>new Date(t).toTimeString().slice(0,5);
 const wolfAt=t=>{const h=hm(t);return h>=G.w||(G.w>'12:00'&&h<'08:00')};
 const blank=()=>({dead:{},pairs:{},press:[],guess:[],hit:false,over:false,spark:0});
-// ---------- live signals: a free public relay (ntfy.sh) carries short codes such as "k3", never names ----------
-const RELAY=new URLSearchParams(location.search).get('relay')||'https://ntfy.sh';
-let es=null,retry=0,rt=0;const topic=()=>'castle-'+G.s+H(G.s+'t').toString(36),sign=m=>m+'.'+(H(G.s+m)%46656).toString(36);
-async function send(m){for(let i=0;i<5;i++){try{const r=await fetch(`${RELAY}/${topic()}`,{method:'POST',body:sign(m)});if(r.ok){const e=await r.json();handle(e);return e}}catch{}await new Promise(r=>setTimeout(r,700*(i+1)))}online=false;return null}
-function connect(){clearTimeout(rt);es?.close();if(!G||!hosting()&&S.me==null)return;const last=log.at(-1)?.id;es=new EventSource(`${RELAY}/${topic()}/sse?since=${last||'all'}`);
- es.onopen=()=>{retry=0;if(!online){online=true;dot()}};es.onmessage=e=>{try{handle(JSON.parse(e.data))}catch{}};
- es.onerror=()=>{es.close();online=false;dot();rt=setTimeout(connect,Math.min(30000,3000*2**retry++))}}
+// ---------- live signals ----------
+// Two free public MQTT relays are used side by side, so one may fail. They carry short codes such as "k3", never names.
+const RELAYS=(new URLSearchParams(location.search).get('relay')||'wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt').split(',');
+let nets=[],heard=0;const topic=()=>'midnight-castle/'+G.s+H(G.s+'t').toString(36),sign=m=>m+'.'+(H(G.s+m)%46656).toString(36);
+const up=()=>nets.filter(c=>c.connected);
+const pub=(c,t,b,retain)=>new Promise(r=>{const k=setTimeout(()=>r(false),6000);c.publish(`${topic()}/${t}`,b,{qos:1,retain,properties:{messageExpiryInterval:43200}},e=>{clearTimeout(k);r(!e)})});
+async function send(m){for(let i=0;i<8&&!up().length;i++)await new Promise(r=>setTimeout(r,500));
+ const e={id:now().toString(36)+Math.random().toString(36).slice(2,6),t:now(),m},b=JSON.stringify([e.id,e.t,sign(m)]);if(!up().length)return null;
+ const ok=await Promise.any(up().map(c=>pub(c,'e/'+e.id,b,true).then(x=>x||Promise.reject()))).catch(()=>false);if(!ok)return null;handle(e);return e}
+function connect(){nets.forEach(c=>c.end(true));nets=[];if(!G||!hosting()&&S.me==null)return;const T=topic();
+ nets=RELAYS.map(u=>{const c=mqtt.connect(u,{protocolVersion:5,keepalive:20,connectTimeout:9000,reconnectPeriod:3000,clean:true});
+  c.on('connect',()=>c.subscribe(T+'/#',{qos:1},()=>{dot();c.publish(T+'/ask',String(log.length))}));c.on('close',dot);c.on('error',()=>{});
+  c.on('message',(t,b)=>{try{const k=t.slice(T.length+1),v=String(b);
+   // someone came back: the big screen, or else any phone, sends them everything that has happened
+   if(k==='ask'){if(log.length>+v){const at=now();setTimeout(()=>{if(heard<at&&c.connected)c.publish(T+'/log',JSON.stringify(log.map(x=>[x.id,x.t,sign(x.m)])),{qos:1})},hosting()&&S.me==null?50:900+Math.random()*2500)}}
+   else if(k==='log'){const l=JSON.parse(v);if(l.length>=log.length)heard=now();l.forEach(got)}else got(JSON.parse(v))}catch{}});return c})}
+const got=([id,t,x])=>{const m=String(x).split('.')[0];if(sign(m)===x&&typeof id==='string'&&t>0)handle({id,t,m})};
 const hosting=()=>['board','rule'].includes(S.v)||S.host;
-const dot=()=>{const d=$('#live');if(d)d.textContent=online?'':'No connection. Kills and pairing need internet.'};
-function handle(e){if(!e?.id||e.event&&e.event!=='message'||log.some(x=>x.id===e.id))return;const[m]=String(e.message).split('.');if(sign(m)!==e.message)return;const x={id:e.id,t:e.time,m};log.push(x);save();apply(x,true)}
-function apply({id,t,m},live){const c=m[0],i=+m.slice(1),p=P[i],fresh=live&&now()/1000-t<90;
+const dot=()=>{const d=$('#live');if(d)d.textContent=up().length?'':'No connection. Kills and pairing need internet.'};
+function handle(e){if(log.some(x=>x.id===e.id))return;const late=log.length&&log.at(-1).t>e.t;log.push(e);log.sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));save();if(late){st=blank();log.forEach(x=>x!==e&&apply(x,false))}apply(e,true)}
+function apply({id,t,m},live){const c=m[0],i=+m.slice(1),p=P[i],fresh=live&&now()-t<90000;
  if(c==='k'||c==='l'){if(!p||st.dead[i]||st.over||p.pair!=null&&st.pairs[p.pair])return;
   if(c==='k'&&p.role==='H'){st.spark=id;if(S.me===i)news('spark'+id,()=>go('spark'));return}
   st.dead[i]=c;if(S.me===i)news('dead'+id,()=>Film.play('murder',{a:p.name},()=>go('dead')));else if(hosting()&&fresh)show(()=>Film.play('murder',{a:p.name,auto:1},next))}
@@ -65,10 +75,10 @@ function replay(){st=blank();log.forEach(x=>apply(x,false))}
 // ---------- pairing: two presses within 5 seconds, by the relay's clock ----------
 let my=null,mt=0;
 // Every phone works out the same couples from the same list; each press counts once
-function couples(){const wait=[],out=[];for(const x of[...st.press].sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1))){for(let k=wait.length;k--;)if(x.t-wait[k].t>5||wait[k].i===x.i)wait.splice(k,1);const o=wait.find(p=>p.i===P[x.i].mate)||wait[0];if(o){wait.splice(wait.indexOf(o),1);out.push([o,x])}else wait.push(x)}return out}
+function couples(){const wait=[],out=[];for(const x of[...st.press].sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1))){for(let k=wait.length;k--;)if(x.t-wait[k].t>5500||wait[k].i===x.i)wait.splice(k,1);const o=wait.find(p=>p.i===P[x.i].mate)||wait[0];if(o){wait.splice(wait.indexOf(o),1);out.push([o,x])}else wait.push(x)}return out}
 function match(){if(!my||S.v!=='wait'||!couples().some(c=>c.some(x=>x.id===my.id)))return;clearTimeout(mt);const id=my.id;my=null;setTimeout(()=>{const c=couples().find(c=>c.some(x=>x.id===id));if(S.v!=='wait')return;if(!c)return go('pair',{m:'Nobody pressed at the same time as you.'});
  const n=TASKS.length,h=H(G.s+c[0].id+c[1].id),same=P[c[0].i].mate===c[1].i,k=same||c[0].id===id?h%n:(h%n+1+(h>>>9)%(n-1))%n;go('task',{k,same})},1000)}
-async function press(){go('wait');try{navigator.vibrate?.(60)}catch{}const e=await send('p'+S.me);if(S.v!=='wait')return;if(!e)return go('pair',{m:'No connection. Try again.'});my={id:e.id,t:e.time};match();if(my)mt=setTimeout(()=>{if(my){my=null;if(S.v==='wait')go('pair',{m:'Nobody pressed at the same time as you.'})}},7500)}
+async function press(){go('wait');try{navigator.vibrate?.(60)}catch{}const e=await send('p'+S.me);if(S.v!=='wait')return;if(!e)return go('pair',{m:'No connection. Try again.'});my={id:e.id,t:e.t};match();if(my)mt=setTimeout(()=>{if(my){my=null;if(S.v==='wait')go('pair',{m:'Nobody pressed at the same time as you.'})}},7500)}
 // ---------- views ----------
 const go=(v,x={})=>{err='';open=false;Object.assign(S,{v,x});if(['board','rule'].includes(v))S.host=true;save();draw();scrollTo(0,0)};
 const list=(act,f)=>`<div class="people">${P.map((p,i)=>f(p,i)?`<button data-a="${act}" data-i="${i}">${esc(p.name)}</button>`:'').join('')}</div>`;
@@ -148,7 +158,7 @@ const A={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(S.v==='new'&&a==='home')form();if(S.v==='rule')voice.pause();Object.hasOwn(A,a)?A[a](b):go(a)});
 document.addEventListener('input',e=>{if(e.target.id==='notes'){S.notes=e.target.value;save()}if(S.v==='new'){form();count();save()}});
 document.addEventListener('keydown',e=>{if(S.v==='rule'&&!Film.busy()){if(e.key==='ArrowRight')A.rn();if(e.key==='ArrowLeft')A.rb()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(G){connect();if(hosting())awake()}tick();next()});
+let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=now();return}if(G){if(now()-away>8000||!up().length)connect();if(hosting())awake()}tick();next()});
 // the full moon rises on the big screen for all, and quietly on the werewolf's own phone
 let moon=null;function tick(){if(!P||!st||st.over)return;const w=wolfAt(now());if(w&&moon===false&&hosting()&&S.me==null)show(()=>Film.play('wolf',{auto:1,text:'The moon is full. One of you has changed.'},next));moon=w;
  if(w&&S.me!=null&&me().role==='L'&&!st.dead[S.me]&&!(S.seen?.wolf))news('wolf',()=>Film.play('wolf',{quiet:1,text:'You are a werewolf now.'},()=>{go('wolf');next()}));const c=$('.top span:last-child');if(c)c.textContent=hm(now())}
