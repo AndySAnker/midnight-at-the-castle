@@ -174,7 +174,7 @@ function draw(){if(!V[S.v]||!P&&!FREE.includes(S.v)||S.me==null&&NAV.includes(S.
 const names=()=>$('#names').value.split('\n').map(s=>s.trim()).filter(Boolean);
 const count=()=>{const n=names().length;$('#cnt').textContent=n+' players. '+(n<8?'You need at least 8.':n%2?'You need an even number.':n>20?'The most is 20.':'')};
 const form=()=>S.f={n:$('#names').value,w:$('#wolf').value,e:$('#end').value};
-const voice=new Audio();const say=i=>{voice.src=`media/r${i+1}.mp3?v=8`;voice.play().catch(()=>{})},rule=i=>{go('rule',{i});say(i)};
+const voice=new Audio();const say=i=>{voice.src=`media/r${i+1}.mp3?v=9`;voice.play().catch(()=>{})},rule=i=>{go('rule',{i});say(i)};
 let lock;const awake=async()=>{try{if(!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
 const A={
  make(){form();const n=names();if(n.length<8||n.length>20||n.length%2){err='You need an even number of players, from 8 to 20.';return draw()}if(new Set(n.map(x=>x.toLowerCase())).size<n.length){err='Two players have the same name. Add a letter.';return draw()}
