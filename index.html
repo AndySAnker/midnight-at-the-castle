@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Midnight at the castle</title>
+<meta name="claude:search" content="A New Year's Eve party game of secret roles in a snowy wizard castle. A big screen plays a narrated intro, goes through the rules and shows a QR code; each guest scans it and gets a hidden role, three marks and a partner to find. Kills and found partners play films on the phone and the big screen. A social deduction game similar to Mafia or Werewolf.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+English&display=swap">
+<style>
+:root{color-scheme:dark;--night:#09101a;--paper:#e8d6ad;--ink:#2b1a0e;--text:#f1e6cc;--soft:#b9b3a4;--fire:#e9a13f;--wax:#a32a22}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;min-height:100%}
+body{background:var(--night);color:var(--text);font:18px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+#bg{position:fixed;inset:0;z-index:-1;background:var(--night) 50% 22%/cover;transition:opacity .6s}#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#09101a00,#09101a30 38%,#09101ac8 80%)}
+h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h1{font-size:46px}h2{font-size:34px}h3{font-size:24px}p{margin:0 0 14px}
+main{max-width:500px;margin:auto;padding:22px 18px 120px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:52px;border:0;border-radius:6px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--paper);color:var(--ink)}
+button.hot{background:var(--wax);color:#fff3dc}button.line{background:#09101a99;color:var(--text);border:1px solid #cdbb93aa}button:disabled{opacity:.45}
+.wide{display:block;width:100%;margin:0 0 12px}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input,textarea{width:100%;background:#09101acc;border:1px solid #cdbb93aa;border-radius:6px;padding:12px;margin:4px 0 14px;font-size:18px}label{font-weight:700;display:block}small{font-size:15px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="bg"></div>
+<style>
+.start{min-height:calc(100svh - 150px);display:flex;flex-direction:column;justify-content:flex-end}
+.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}.people button{overflow-wrap:anywhere}
+.top{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;color:var(--soft);font-size:16px}
+.letter{display:block;width:100%;padding:0;background:none;border-radius:8px;overflow:hidden;margin-bottom:14px;box-shadow:0 14px 40px #000a}.letter img{display:block;width:100%;height:auto}
+.paper{color:var(--ink);padding:24px 22px 12px;margin-bottom:16px;border-radius:3px;box-shadow:0 14px 40px #000a,inset 0 0 60px #8a5a2255;background:radial-gradient(120% 90% at 30% 10%,#f3e6c4,#e2cb97 70%,#c9a86c)}
+.role{display:flex;gap:14px;align-items:center;margin-bottom:12px}.role svg{flex:none;width:78px;height:78px}.role h2{margin:0;font-size:31px}
+.marks{margin:4px 0 16px;border-top:1px solid #7a552a66}.marks div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #7a552a66}.marks dt{flex:0 0 84px;color:#7c2018}.marks dd{margin:0;font-weight:700}
+.press{width:230px;height:230px;border-radius:50%;display:block;margin:26px auto;font:400 34px/1.05 "IM Fell English",Georgia,serif;color:#fff3dc;background:radial-gradient(circle at 36% 30%,#d14a3c,#a32a22 45%,#661410);box-shadow:0 14px 34px #000b,inset 0 0 0 12px #7d1c17,inset 0 0 0 14px #c44a3d}.press:active{transform:scale(.96)}
+.wait{animation:beat 1s infinite}@keyframes beat{50%{transform:scale(1.05)}}
+.task{font:400 33px/1.15 "IM Fell English",Georgia,serif;text-align:center;padding:34px 22px}
+.msg{background:#09101acc;border:1px solid #cdbb9366;border-radius:6px;padding:12px 14px;margin-bottom:14px}
+nav{position:fixed;inset:auto 0 0;background:#060b12f2;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}nav[hidden]{display:none}
+nav button{flex:1;max-width:130px;background:none;color:var(--soft);padding:8px 2px}nav button[aria-current=true]{background:var(--paper);color:var(--ink)}
+main.host{max-width:1180px;padding-bottom:40px}.board{display:grid;gap:28px}.qr{background:#f3e6c4;padding:18px;border-radius:4px;width:min(100%,74vh,560px);margin:auto}.qr svg{display:block;width:100%;height:auto}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 18px;font:400 25px/1.2 "IM Fell English",Georgia,serif}.row{display:flex;flex-wrap:wrap;gap:10px}
+.rule{min-height:calc(100svh - 62px);display:flex;flex-direction:column;justify-content:flex-end}.rule ul{list-style:none;margin:0 0 26px;padding:0}.rule li{margin-bottom:12px;padding-left:26px;position:relative}.rule li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:10px;transform:rotate(45deg);background:var(--fire)}
+.rule .row button:last-child{margin-left:auto}
+@media(min-width:820px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;min-height:calc(100vh - 80px)}.host h2{font-size:56px}.host p,.host li{font-size:25px}.rule h2{font-size:68px}.rule ul{font-size:29px;max-width:900px}.rule li{font-size:29px;margin-bottom:14px}}
+#film{position:fixed;inset:0;z-index:9;background:#000;visibility:hidden;overflow:hidden}#film.on{visibility:visible}
+#film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#film .cap{position:absolute;inset:auto 0 0;padding:80px 22px calc(84px + env(safe-area-inset-bottom,0px));text-align:center;font:400 clamp(24px,3.4vw,46px)/1.15 "IM Fell English",Georgia,serif;text-wrap:balance;text-shadow:0 2px 12px #000;background:linear-gradient(transparent,#000b);opacity:0;transition:opacity .6s}#film .cap.on{opacity:1}
+#film .skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#film .frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;container-type:inline-size}
+#film .frame b{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center;font-weight:400;font-family:"IM Fell English",Georgia,serif;color:#1c130a;text-shadow:0 1px 0 #ffd99a55;line-height:1;opacity:0;transition:opacity 1.6s;overflow-wrap:anywhere}#film .frame.on b{opacity:.92}
+#film .gate{position:absolute;inset:0;width:100%;border-radius:0;background:#000;color:var(--text);font:400 36px/1.2 "IM Fell English",Georgia,serif;padding:30px}
+</style>
+<main id="app"></main><nav id="nav" hidden></nav>
+<div id="film" role="dialog" aria-label="Film"></div>
+<script src="qrcode.js"></script><script src="film.js"></script><script src="game.js"></script>
+</body></html>
