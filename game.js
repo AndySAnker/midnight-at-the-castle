@@ -5,7 +5,7 @@ const HOME='https://andysanker.github.io/midnight-at-the-castle/'; // where gues
 // ---------- the game's content: edit freely ----------
 const PHYSICAL=['A small limp','A slow wink','Tugging one ear','Tapping the nose twice','Looking over the shoulder','Standing on one leg','Drumming with the fingers','A loud sniff'];
 const LIMP='A small limp';
-const TASKS=['Run around with a pan on your head','Ride a broom through the living room','Conduct an orchestra with a wooden spoon','Wear a towel as a cape and save someone','Propose to a houseplant','Sit in the bathtub and sing a Beatles song','Hug the fridge and tell it that you love it','Moo out of the window','Sing opera into the toilet','Lie on the floor and swim'];
+const TASKS=['Run around with a pan on your head','Conduct an orchestra with a wooden spoon','Propose to a houseplant','Sit in the bathtub and sing a Beatles song','Hug the fridge and tell it that you love it','Moo out of the window','Sing opera into the toilet','Lie on the floor and swim','Ride a broom through the living room','Wear a towel as a cape and save someone'],SPARE=2; // the last SPARE tasks are a backup: they join in when the others have been used
 // name, icon, short text, house, favourite spells to choose from
 const VOLDEMORT=['Voldemort','dark','','Slytherin',['Avada Kedavra']],DUMBLEDORE=['Dumbledore','lamp','','Gryffindor',['Lumos','Expecto Patronum','Legilimens']];
 const HARRY=['Harry Potter','shield','You survive Voldemort. But if he tries to kill you, you must draw a lightning bolt on your forehead.','Gryffindor',['Expelliarmus','Expecto Patronum','Accio']];
@@ -103,10 +103,12 @@ function refresh(){if(!Film.busy()&&['board','card','pair','over','talk','dead']
 function replay(){st=blank();log.forEach(x=>apply(x,false));settle()}
 // ---------- pairing: two presses within 5 seconds, by the relay's clock ----------
 let my=null,mt=0;
+// Two different tasks for a couple; partners both get the first. Both phones must agree, so it hangs on the couple's own number, and hardly on what happened before
+function tasksFor(h,more){const n=TASKS.length,m=n-SPARE,a0=h%n,b0=(a0+1+(h>>>9)%(n-1))%n,a=more||a0<m?a0:(h>>>5)%m;let b=more||b0<m?b0:(h>>>13)%m;if(b===a)b=(a+1)%m;return[a,b]}
 // Every phone works out the same couples from the same list; each press counts once
 function couples(){const wait=[],out=[];for(const x of[...st.press].sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1))){for(let k=wait.length;k--;)if(x.t-wait[k].t>5300||wait[k].i===x.i)wait.splice(k,1);const o=wait.find(p=>p.i===P[x.i].mate)||wait[0];if(o){wait.splice(wait.indexOf(o),1);out.push([o,x])}else wait.push(x)}return out}
 function match(){if(!my||S.v!=='wait'||!couples().some(c=>c.some(x=>x.id===my.id)))return;clearTimeout(mt);const id=my.id;my=null;setTimeout(()=>{const c=couples().find(c=>c.some(x=>x.id===id));if(S.v!=='wait')return;if(!c)return go('pair',{m:'Nobody pressed at the same time as you.'});
- const n=TASKS.length,ids=c.map(x=>x.id).sort(),h=H(G.s+ids.join('')),same=P[c[0].i].mate===c[1].i,k=same||ids[0]===id?h%n:(h%n+1+(h>>>9)%(n-1))%n;go('task',{k,same})},1000)}
+ const ids=c.map(x=>x.id).sort(),same=P[c[0].i].mate===c[1].i,old=Math.min(c[0].t,c[1].t)-15000,k=tasksFor(H(G.s+ids.join('')),couples().filter(o=>o.every(x=>x.t<old)).length>=TASKS.length-SPARE)[same||ids[0]===id?0:1];go('task',{k,same})},1000)}
 async function press(){go('wait');try{navigator.vibrate?.(60)}catch{}const e=await send('p'+S.me);if(S.v!=='wait')return;if(!e)return go('pair',{m:'No connection. Try again.'});my={id:e.id,t:e.t};match();if(my)mt=setTimeout(()=>{if(my){my=null;if(S.v==='wait')go('pair',{m:'Nobody pressed at the same time as you.'})}},7500)}
 // ---------- talking: one scans the other's code ----------
 let cam=null,ct=0;const stopCam=()=>{clearTimeout(ct);cam?.getTracks().forEach(t=>t.stop());cam=null};
@@ -189,7 +191,7 @@ const guests=()=>S.v==='reset'?G.all:names(),offs=()=>S.v==='reset'?S.x.off:(S.f
 count=()=>{const g=guests(),off=offs(),n=g.filter(x=>!off.includes(low(x))).length;$('#here').innerHTML=g.map(x=>{const on=!off.includes(low(x));return`<button data-a="flip" data-n="${esc(x)}" aria-pressed="${on}">${esc(x)}<small>${on?'plays':S.v==='reset'?'not playing':'comes later'}</small></button>`}).join('');
  $('#cnt').textContent=n+(n===1?' player. ':' players. ')+(n<MIN?`You need at least ${MIN}.`:n>MAX?`The most is ${MAX}.`:n%2?'An odd number, so one guest has no partner and helps Dumbledore.':'')};
 const form=()=>S.f={away:S.f?.away||[],n:$('#names').value,w:$('#wolf').value,e:$('#end').value};
-const voice=new Audio();const say=i=>{if(i===5&&!has(LUPIN))return;voice.src=`media/r${i+1}${i===0&&P.length%2?'x':''}.mp3?v=14`;voice.play().catch(()=>{})},rule=i=>{go('rule',{i});say(i)};
+const voice=new Audio();const say=i=>{if(i===5&&!has(LUPIN))return;voice.src=`media/r${i+1}${i===0&&P.length%2?'x':''}.mp3?v=15`;voice.play().catch(()=>{})},rule=i=>{go('rule',{i});say(i)};
 let lock;const awake=async()=>{try{if(!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
 // Every deal is random. Of many random deals, take the one that repeats least from the last games on this computer,
 // and never make somebody Voldemort who was him in one of the last three.
