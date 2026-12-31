@@ -23,7 +23,7 @@ input,textarea,select{width:100%;background:#09101acc;border:1px solid #cdbb93aa
 <style>
 .start{min-height:calc(100svh - 150px);display:flex;flex-direction:column;justify-content:flex-end}
 .people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}.people button{overflow-wrap:anywhere}
-#live.ok{font-size:15px;opacity:.65;margin:0 0 10px}.here button{padding:7px 12px;line-height:1.15}.here small{display:block;font-weight:400;font-size:14px;color:inherit;opacity:.75}.here [aria-pressed=false]{background:#09101a99;color:var(--soft);border:1px dashed #cdbb93aa}
+.left{font:700 54px/1 'Alegreya Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums;color:#f0d493;margin:0 0 14px}.left.hot,.top .hot{color:#ff6b52}.left.hot{font-size:120px}@media(prefers-reduced-motion:no-preference){.left.hot{animation:beat 1s infinite}}@keyframes beat{0%{transform:scale(1.06)}30%{transform:none}}.left{transform-origin:0 50%}#film .hands{position:absolute;left:50%;top:42.107%;width:29.0084%;transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(1px 4px 3px #0009);fill:#1b0f06;stroke:#7a5423;stroke-width:.7;stroke-linejoin:round}#film .hands .pin{fill:#c99a4a;stroke:none}#live.ok{font-size:15px;opacity:.65;margin:0 0 10px}.here button{padding:7px 12px;line-height:1.15}.here small{display:block;font-weight:400;font-size:14px;color:inherit;opacity:.75}.here [aria-pressed=false]{background:#09101a99;color:var(--soft);border:1px dashed #cdbb93aa}
 .top{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;color:var(--soft);font-size:16px}
 .letter{display:block;width:100%;padding:0;background:none;border-radius:8px;overflow:hidden;margin-bottom:14px;box-shadow:0 14px 40px #000a}.letter img{display:block;width:100%;height:auto}
 .paper{color:var(--ink);padding:24px 22px 12px;margin-bottom:16px;border-radius:3px;box-shadow:0 14px 40px #000a,inset 0 0 60px #8a5a2255;background:radial-gradient(120% 90% at 30% 10%,#f3e6c4,#e2cb97 70%,#c9a86c)}
@@ -52,5 +52,5 @@ nav button{flex:1;max-width:130px;font-size:16.5px;background:none;color:var(--s
 </style>
 <main id="app"></main><nav id="nav" hidden></nav>
 <div id="film" role="dialog" aria-label="Film"></div>
-<script src="qrcode.js?v=17"></script><script src="jsqr.js?v=17"></script><script src="mqtt.min.js?v=17"></script><script src="film.js?v=17"></script><script src="game.js?v=17"></script>
+<script src="qrcode.js?v=18"></script><script src="jsqr.js?v=18"></script><script src="mqtt.min.js?v=18"></script><script src="film.js?v=18"></script><script src="game.js?v=18"></script>
 </body></html>

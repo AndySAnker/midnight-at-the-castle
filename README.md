@@ -6,7 +6,7 @@ A New Year's party game of secret roles for 6 to 20 people.
 
 1. Open the page on a TV or laptop and choose **Set up a game**. Type one name per line.
 2. Watch the intro, go through the rules together, and let everyone scan the QR code.
-3. Leave the big screen on. It plays a film when somebody dies or a pair is found.
+3. Leave the big screen on. It shows the QR code and counts down to the end. Every screen shows a short film when 2 hours, 1 hour, 30 minutes and 10 minutes are left. It plays a film when somebody dies or a pair is found.
 4. Before two people talk, one scans the other's code in the game. The camera picture never leaves the phone.
 5. To play again, choose **Reset** on the big screen. Everyone gets a new role, and the phones follow by themselves. People can join or leave there too.
 
